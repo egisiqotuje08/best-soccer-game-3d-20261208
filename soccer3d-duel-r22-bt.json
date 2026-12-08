@@ -80,6 +80,56 @@
     "rep": 2,
     "verdict": null,
     "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 101,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Entry B presents the same apparent soccer depth with a cleaner, more immersive 3D pitch, more readable players and ball, and less obstructive presentation than Entry A\u2019s heavily overlaid view."
+    },
+    "raw": "{\"winner\":\"B\",\"margin\":2,\"reason\":\"Entry B presents the same apparent soccer depth with a cleaner, more immersive 3D pitch, more readable players and ball, and less obstructive presentation than Entry A\u2019s heavily overlaid view.\"}"
+   },
+   {
+    "order": "AB",
+    "rep": 102,
+    "verdict": {
+     "winner": "B",
+     "margin": 3,
+     "reason": "Entry B offers substantially deeper soccer gameplay, with varied passing, pressing, formations, player roles, stamina, and tactical options than Entry A's narrower passing-and-shot systems."
+    },
+    "raw": "{\"winner\":\"B\",\"margin\":3,\"reason\":\"Entry B offers substantially deeper soccer gameplay, with varied passing, pressing, formations, player roles, stamina, and tactical options than Entry A's narrower passing-and-shot systems.\"}"
+   },
+   {
+    "order": "BA",
+    "rep": 103,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Both entries show complete, deep soccer games with the same tactical systems, but Entry B's floodlit 3D stadium, shaded pitch, curved goal nets and clean trajectory overlays read as noticeably more polished and original than Entry A's flatter, more cluttered retro presentation."
+    },
+    "raw": "{\"winner\":\"B\",\"margin\":2,\"reason\":\"Both entries show complete, deep soccer games with the same tactical systems, but Entry B's floodlit 3D stadium, shaded pitch, curved goal nets and clean trajectory overlays read as noticeably more polished and original than Entry A's flatter, more cluttered retro presentation.\"}"
+   },
+   {
+    "order": "AB",
+    "rep": 100,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "A's polished 3D stadium, readable ball and shot trajectories, and stronger crowd feedback make it feel more finished than B's flatter top-down presentation."
+    },
+    "raw": "{\"winner\":\"A\",\"margin\":2,\"reason\":\"A's polished 3D stadium, readable ball and shot trajectories, and stronger crowd feedback make it feel more finished than B's flatter top-down presentation.\"}"
+   },
+   {
+    "order": "AB",
+    "rep": 104,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "B shows markedly deeper and clearer tactical play, with richer passing, pressing, stamina, shot-shaping, and formation systems."
+    },
+    "raw": "{\"winner\":\"B\",\"margin\":2,\"reason\":\"B shows markedly deeper and clearer tactical play, with richer passing, pressing, stamina, shot-shaping, and formation systems.\"}"
    }
   ],
   "multos/openai-gpt6-astra": [
@@ -154,7 +204,121 @@
     "rep": 4,
     "verdict": null,
     "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 100,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "B shows clearly deeper tactical play through layered passing options, pressing modes, formations, stamina, and varied match structures while still presenting a complete, polished soccer match."
+    },
+    "raw": "{\"winner\":\"B\",\"margin\":2,\"reason\":\"B shows clearly deeper tactical play through layered passing options, pressing modes, formations, stamina, and varied match structures while still presenting a complete, polished soccer match.\"}"
+   },
+   {
+    "order": "BA",
+    "rep": 103,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both are complete, polished soccer games, but A more clearly demonstrates deeper mechanics such as passing chains, third-man runs, pressing, walls, stamina, formations, and shot shaping."
+    },
+    "raw": "{\"winner\":\"A\",\"margin\":2,\"reason\":\"Both are complete, polished soccer games, but A more clearly demonstrates deeper mechanics such as passing chains, third-man runs, pressing, walls, stamina, formations, and shot shaping.\"}"
+   },
+   {
+    "order": "AB",
+    "rep": 104,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both appear complete, but A\u2019s fluid 3D presentation, visible pass and shot feedback, and lively stadium make it feel markedly more polished than B\u2019s flatter top-down view."
+    },
+    "raw": "{\"winner\":\"A\",\"margin\":2,\"reason\":\"Both appear complete, but A\u2019s fluid 3D presentation, visible pass and shot feedback, and lively stadium make it feel markedly more polished than B\u2019s flatter top-down view.\"}"
+   },
+   {
+    "order": "BA",
+    "rep": 101,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A more clearly demonstrates match depth with explicit passing, pressing, stamina, shot feedback, substitutions, and completed match states."
+    },
+    "raw": "{\"winner\":\"A\",\"margin\":2,\"reason\":\"Entry A more clearly demonstrates match depth with explicit passing, pressing, stamina, shot feedback, substitutions, and completed match states.\"}"
+   },
+   {
+    "order": "AB",
+    "rep": 102,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "B presents clearly deeper tactical play through varied passing options, pressing setups, stamina management, formations, substitutions, and playbooks while retaining a complete match."
+    },
+    "raw": "{\"winner\":\"B\",\"margin\":2,\"reason\":\"B presents clearly deeper tactical play through varied passing options, pressing setups, stamina management, formations, substitutions, and playbooks while retaining a complete match.\"}"
+   },
+   {
+    "order": "BA",
+    "rep": 105,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A shows substantially richer tactical depth with explicit passing choices, pressing settings, stamina feedback, formations, and substitutions, while B's strategic systems appear comparatively limited."
+    },
+    "raw": "{\"winner\":\"A\",\"margin\":2,\"reason\":\"Entry A shows substantially richer tactical depth with explicit passing choices, pressing settings, stamina feedback, formations, and substitutions, while B's strategic systems appear comparatively limited.\"}"
+   },
+   {
+    "order": "AB",
+    "rep": 106,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both are complete, playable matches with passing/pressing/shooting depth, but Entry A's presentation is clearly more polished and readable \u2014 lit stadium, ad boards, crowd, glowing ball trajectories and a goal banner \u2014 versus Entry B's flat, HUD-cluttered schematic rendering."
+    },
+    "raw": "{\"winner\":\"A\",\"margin\":2,\"reason\":\"Both are complete, playable matches with passing/pressing/shooting depth, but Entry A's presentation is clearly more polished and readable \u2014 lit stadium, ad boards, crowd, glowing ball trajectories and a goal banner \u2014 versus Entry B's flat, HUD-cluttered schematic rendering.\"}"
    }
   ]
+ },
+ "prejudge_fresh": {
+  "multos/openai-gpt6-luna-standard": {
+   "c1": 19,
+   "c2": 18,
+   "c3": 17,
+   "c4": 18,
+   "c5": 0,
+   "total": 72,
+   "weakest": "The source outline is absent, so the required evidence of a clean one-job-per-file source structure is entirely missing.",
+   "predicted_place": "200-1000"
+  },
+  "multos/openai-gpt6-astra": {
+   "c1": 19,
+   "c2": 18,
+   "c3": 17,
+   "c4": 18,
+   "c5": 0,
+   "total": 72,
+   "weakest": "The submission provides no source outline, so the quality of its file separation and structural organization cannot be assessed.",
+   "predicted_place": "150-400"
+  }
+ },
+ "prejudge_fresh_valid": {
+  "multos/openai-gpt6-luna-standard": {
+   "c1": 20,
+   "c2": 19,
+   "c3": 20,
+   "c4": 19,
+   "c5": 20,
+   "total": 98,
+   "weakest": "The dense broadcast HUD and very wide camera make the ball and immediate player feedback less readable than in a likely winner.",
+   "predicted_place": "2-5"
+  },
+  "multos/openai-gpt6-astra": {
+   "c1": 20,
+   "c2": 19,
+   "c3": 19,
+   "c4": 18,
+   "c5": 20,
+   "total": 96,
+   "weakest": "Compared with a likely winning entry, the on-pitch presentation is slightly less readable because the players and ball become small amid a dense HUD.",
+   "predicted_place": "2-5"
+  }
  }
 }

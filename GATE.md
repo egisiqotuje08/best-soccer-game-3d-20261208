@@ -59,3 +59,11 @@ Pola juri: c4 visual 17–20 (low-poly vs 2D sprite Sundown), overlay density vs
 ## Vonis 3D (19:35 WIB)
 
 GATE BELUM LOLOS: prejudge konsensus terbaik 98/93 (R22) < 99; BT vs Sundown terbaik 0,60 < 0,75. Entry R10 sudah terkirim 15:21 sebagai jaring pengaman (stage scored, counts_from_round 3). Submit pengganti sebelum 23:00 hanya atas Force_Last Bos; kandidat pengganti = HEAD bd4858b (R22: shot-flight arc, full-pitch cover, top-rated performers, halftime auto-resume, playtest ALL PASS, kit KIT_OK). Bukti: soccer3d-sheet-r1..r22.jpg + soccer3d-gate-r*-consensus.json + soccer3d-duel-r*-sundown.json di run-20261208-0748; soccer3d-r17..r22-gate.json di repo.
+
+## Pengukuran BT R22 vs Sundown Sevens (8 Des 2026 19:30–19:45 WIB, jalur 9Router 20128 hidup kembali)
+Juri: multos/openai-gpt6-luna-standard + multos/openai-gpt6-astra, 10 duel valid per juri (AB/BA bergantian, sheet R22 vs rank1-live-1524.jpg Sundown Sevens), skor game 0,5±0,1×margin.
+- Luna BT 0,49 (n=10: 0,3 0,7 0,3 0,7 0,3 0,7 0,2 0,7 0,7 0,3)
+- Astra BT 0,37 (n=10: 0,2 0,3 0,3 0,3 0,3 0,7 0,3 0,3 0,3 0,7)
+- BT konsensus 0,43 (n=20) — di bawah gate 0,75 (gap −0,32)
+Prejudge ulang valid (sheet + outline 20 file): Luna 98 (20,19,20,19,20; prediksi 2–5), Astra 96 (20,19,19,18,20; prediksi 2–5) — median 97 < 99 (gap −2). Kelemahan konsisten: HUD broadcast padat + kamera lebar membuat bola/pemain kecil, kurang terbaca vs Sundown.
+Vonis: GATE GAGAL dua-duanya → TIDAK submit pengganti. R10 (15:21) tetap entry final. R22 (bd4858b) hanya masuk atas Force_Last Bos sebelum 23:00. Bukti: soccer3d-duel-r22-bt.json, sheet soccer3d-sheet-r22.jpg.
