@@ -54,7 +54,7 @@ export function createRenderer(canvas) {
   holoRing2.rotation.x = Math.PI / 1.8; holoRing2.position.set(0, 9, 0); scene.add(holoRing2);
 
   const figures = new Map();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(1.3, 22, 16),
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.55, 22, 16),
     new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.35, emissive: 0x333333 }));
   ball.castShadow = true; scene.add(ball);
   const markerC = document.createElement('canvas'); markerC.width = 128; markerC.height = 128;
@@ -68,7 +68,7 @@ export function createRenderer(canvas) {
   const markerTex = new THREE.CanvasTexture(markerC);
   const ballMarker = new THREE.Sprite(new THREE.SpriteMaterial({ map: markerTex, transparent: true, depthWrite: false, opacity: 0.9 }));
   scene.add(ballMarker);
-  const ballHalo = new THREE.Mesh(new THREE.SphereGeometry(1.28, 18, 12),
+  const ballHalo = new THREE.Mesh(new THREE.SphereGeometry(0.72, 18, 12),
     new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false }));
   scene.add(ballHalo);
   const ballRing = ringMesh(0xffffff, 1.05); scene.add(ballRing);
@@ -157,7 +157,7 @@ export function createRenderer(canvas) {
   const camState = { pos: new THREE.Vector3(0, 52, 86), look: new THREE.Vector3(0, 0, 0), mode: 'wide' };
 
   function ensureFigure(player) {
-    if (!figures.has(player.id)) { const f = buildFigure(player); figures.set(player.id, f); scene.add(f); }
+    if (!figures.has(player.id)) { const f = buildFigure(player); f.scale.setScalar(1.14); figures.set(player.id, f); scene.add(f); }
     return figures.get(player.id);
   }
 
@@ -339,7 +339,7 @@ export function createRenderer(canvas) {
         : new THREE.Vector3(sw.x, 1.4, sw.z);
     } else if (shotKind === 'attack' || shotKind === 'corner' || shotKind === 'lanes') {
       // Close side broadcast: figures fill the frame, lanes and press readable at a glance.
-      targetPos = new THREE.Vector3(ballW.x * 0.85, 7.5, 17.5);
+      targetPos = new THREE.Vector3(ballW.x * 0.85, 8.5, 20.5);
       targetLook = new THREE.Vector3(ballW.x, 0.6, ballW.z * 0.55);
     } else if (state.phase === 'fulltime') {
       targetPos = new THREE.Vector3(0, 52, 88); targetLook = new THREE.Vector3(0, 0, 0);
@@ -386,12 +386,12 @@ export function createRenderer(canvas) {
     }
     // Ball, its rising shadow and the amber trail.
     const bw = toWorld(state.ball.x, state.ball.y, state.ball.z || 0);
-    ball.position.set(bw.x, Math.max(0.85, bw.y), bw.z);
+    ball.position.set(bw.x, Math.max(0.55, bw.y), bw.z);
     ball.rotation.z -= (state.ball.vx || 0) * dt * 0.02;
     ball.rotation.x += (state.ball.vy || 0) * dt * 0.02;
     ballHalo.position.copy(ball.position);
     ballMarker.position.copy(ball.position);
-    ballMarker.scale.setScalar(Math.max(4.2, camera.position.distanceTo(ball.position) * 0.135));
+    ballMarker.scale.setScalar(Math.max(2.6, camera.position.distanceTo(ball.position) * 0.135));
     ballRing.position.set(bw.x, 0.05, bw.z);
     ballRing.scale.setScalar(1 + Math.sin(time * 5) * 0.08);
     ballShadow.position.set(bw.x, 0.03, bw.z);
@@ -409,6 +409,13 @@ export function createRenderer(canvas) {
       const glow = new THREE.Mesh(new THREE.SphereGeometry(0.85, 12, 10),
         new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.22, depthWrite: false }));
       glow.position.copy(ball.position); trailGroup.add(glow);
+      // Ghost balls along the flight: motion frozen into the still.
+      trailPts.forEach((p, i) => {
+        if (i % 4 !== 2) return;
+        const ghost = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28 + 0.4 * (i / trailPts.length), depthWrite: false }));
+        ghost.position.copy(p); trailGroup.add(ghost);
+      });
     }
 
     syncLanes(state, time);

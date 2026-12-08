@@ -1,0 +1,73 @@
+{
+ "round": "r24",
+ "prejudge": {
+  "multos/openai-gpt6-luna-standard": {
+   "c1": 19,
+   "c2": 20,
+   "c3": 19,
+   "c4": 19,
+   "c5": 20,
+   "total": 97,
+   "weakest": "The broad broadcast framing makes the ball and individual player actions too small to read at a glance.",
+   "predicted_place": "1"
+  },
+  "multos/openai-gpt6-astra": {
+   "c1": 20,
+   "c2": 20,
+   "c3": 19,
+   "c4": 19,
+   "c5": 19,
+   "total": 97,
+   "weakest": "The weakest area is motion feel, because the static screenshots cannot directly demonstrate the promised traveling passes, rising spin, and changing crowd reactions.",
+   "predicted_place": "1"
+  }
+ },
+ "duel_vs_sundown": {
+  "multos/openai-gpt6-luna-standard": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "A",
+      "margin": 3,
+      "reason": "Entry A's large opening frame shows a complete match \u2014 full pitch with both goals, both kits, ball, scoreboard and clock \u2014 plus clean passing/running trajectory overlays, a stamina and press HUD and a cinematic goal replay, while Entry B's headline frame is a half-pitch view crowded by a huge tutorial-style banner and barely shows a goal, with its depth mostly asserted in text rather than demonstrated."
+     },
+     "our_score": 0.8
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 2,
+      "reason": "Entry B's 3D stadium view, visible passing trajectories, diving goalkeeper, and goal sequence deliver stronger on-field feel and polish than Entry A's more diagrammatic top-down presentation."
+     },
+     "our_score": 0.7
+    }
+   ],
+   "bt": 0.75
+  },
+  "multos/openai-gpt6-astra": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "Entry A\u2019s cohesive 3D presentation makes the match, ball movement, and tactical feedback feel more alive than B\u2019s dense diagram-like interface."
+     },
+     "our_score": 0.7
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "A shows substantially deeper tactical systems\u2014passing, pressing, shot shaping, stamina, formations, and detailed feedback\u2014while presenting an equally complete match."
+     },
+     "our_score": 0.3
+    }
+   ],
+   "bt": 0.5
+  }
+ }
+}

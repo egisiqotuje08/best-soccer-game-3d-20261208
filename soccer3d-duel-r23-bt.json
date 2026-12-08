@@ -1,0 +1,273 @@
+{
+ "round": "r23",
+ "commit": "196e896",
+ "duel": {
+  "infinall/sonnet-5.5": [
+   {
+    "order": "AB",
+    "rep": 0,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Entry B provides visibly deeper tactical play and more cohesive feedback across passing, pressing, shooting, stamina, and goal reactions."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 0,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A presents a noticeably deeper and clearer tactical layer, with developed passing routes, pressing, stamina, shot shaping, and match structure."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 1,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A shows markedly deeper and more legible gameplay, with richer passing, pressing, shot-shaping, stamina, and match feedback than Entry B."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 1,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Entry B offers substantially deeper tactical and match structure, with formations, press blocks, substitutions, cups, penalty shootouts and multiple levels of progression."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 2,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A more clearly demonstrates tactical depth and polish through visible passing options, third-man runs, pressing, stamina, shot shaping, and a more readable presentation."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 2,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Entry B demonstrates greater tactical and career depth through playbooks, formations, pressing options, named players, substitutions, and multiple competition modes while remaining a complete, polished playable match."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 3,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Entry B\u2019s polished 3D presentation, readable players and ball, and clearer stadium and goal reactions give it the stronger feel and visual finish."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 3,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A delivers a more cohesive, polished match presentation with clearer ball flight, crowd reaction, and readable tactical action than Entry B\u2019s crowded retro interface."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 4,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A shows deeper tactical play through walls, through-balls, third-man runs, pressing and shot shaping, while Entry B is more conventional and less layered."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 4,
+    "verdict": {
+     "winner": "A",
+     "margin": 3,
+     "reason": "Entry A presents a more polished, readable playable match with convincing ball motion, animation, stadium presentation, and crowd feedback, while both entries show substantial tactical depth."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 5,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Entry B matches Entry A's tactical depth but delivers a more cohesive 3D stadium presentation and clearer ball-flight and goal feedback."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 5,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A\u2019s substantially more polished 3D presentation, readable player feedback, and crowd-and-replay atmosphere give it a clear edge over Entry B\u2019s similarly deep but more retro-styled match view."
+    },
+    "err": null
+   }
+  ],
+  "ali/qwen4-max": [
+   {
+    "order": "AB",
+    "rep": 0,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Both are complete playable matches, but B shows greater depth on its sheet \u2014 selectable low/mid/high press blocks with chase logic, formations, tackles, subs, half-time team talk, goal replays, penalty shootouts and a 4-division/32-club cup structure \u2014 while A's extra polish is mainly visual."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 0,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both are complete, deep matches with scoreboard, clock and full-time stats, but A's larger readable kits, clearly visible ball with shot-rise/trajectory callouts and marked pitch read far better at speed than B's tiny figures on a busy checkerboard, and A shows extra polish (goal replays, half-time talk, penalties, cup/divisions)."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 1,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both are complete playable matches, but A shows markedly more depth and polish \u2014 goal replays, a 5-round cup with penalty shootouts, 4 divisions, 16 named moves, 10 formations, 3 press blocks, subs and half-time team talk \u2014 versus B's thinner feature set on a less readable checkerboard pitch."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 1,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Both are complete playable matches, but B shows markedly more depth on its sheet \u2014 four divisions with 32 clubs and 320 players, a five-round cup, penalty shootouts, three press blocks, six link types, goal replays, xG per shot, subs and half-time team talk \u2014 beyond A's single-match playbook and table."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 2,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Both are complete playable matches, but B shows far greater depth on its sheets \u2014 10 formations, 3 press blocks, 16 named moves, goal replays, xG per shot, subs, half-time team talk and a 4-division/32-club cup-and-league structure versus A's single playbook and table."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 2,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A presents a more complete and readable match with clear kits, a visible ball, marked pitch areas and richer shown depth (divisions, cup, penalties, subs, press blocks, goal/replay/full-time states), while Entry B's tiny players and checkered pitch make the ball and kits hard to read at speed."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 3,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A shows a clearer, fully marked pitch with readable numbered kits and a larger, legible ball plus richer match depth (goal replays, press blocks, stamina/tackle stats, divisions, subs and half-time talk), while Entry B's checkered pitch has faint markings and tiny, hard-to-read players."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 3,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Both are complete playable matches, but B shows markedly more depth on its sheet \u2014 selectable low/mid/high press blocks, formations, six link types, goal replays, xG per shot, subs, half-time team talk, plus a 32-club four-division career with cup and penalty shootouts \u2014 against A's narrower single-press playbook loop."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 4,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Both are complete playable matches, but B's sheet evidences greater depth and polish \u2014 divisions, a five-round cup, penalty shootouts, goal replays, substitutions, press-block options and half-time team talk \u2014 beyond A's single-match playbook loop."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 4,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both are complete matches, but A's sheet shows deeper shaping systems (low/mid/high press blocks, 10 formations, 16 named moves, subs, half-time talk, cup and shootouts) on a pitch whose markings, kits and ball stay readable, where B's 3D view leaves players and ball small and its systems thinner."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 5,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Both are complete playable matches, but B shows markedly more depth on its sheet \u2014 10 formations, 3 press blocks, 16 named moves, divisions, a cup with penalty shootouts, goal replays, xG per shot, subs and half-time team talk \u2014 versus A's narrower playbook-and-press feature set."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 5,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A shows deeper match systems (10 formations, 3 press blocks, subs, half-time team talk, cup and penalty shootouts) and a far more readable pitch with distinct kits, a visible ball and marked zones, while Entry B's tiny low-poly players and checkerboard pitch make the ball and kits hard to read at speed."
+    },
+    "err": null
+   }
+  ]
+ },
+ "prejudge_fresh": {
+  "infinall/sonnet-5.5": {
+   "c1": 19,
+   "c2": 18,
+   "c3": 16,
+   "c4": 16,
+   "c5": 19,
+   "total": 88,
+   "weakest": "The 3D presentation is the weak link \u2014 players are simple low-poly figures and the ball reads as a plain primitive at speed, with no visible crowd surge or goal celebration to match the strong tactical HUD.",
+   "predicted_place": "11-30"
+  },
+  "ali/qwen4-max": {
+   "c1": 19,
+   "c2": 17,
+   "c3": 16,
+   "c4": 14,
+   "c5": 18,
+   "total": 84,
+   "weakest": "Visual fidelity and HUD readability lag a winner: blocky low-poly figures on a flat checkerboard pitch with dense overlapping text panels rather than a cohesive, readable presentation.",
+   "predicted_place": "21-50"
+  }
+ },
+ "note": "Luna/Astra Multos 429 at measure time; judges = infinall/sonnet-5.5 + ali/qwen4-max (independent of mmg builder)"
+}
