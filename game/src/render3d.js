@@ -54,7 +54,7 @@ export function createRenderer(canvas) {
   holoRing2.rotation.x = Math.PI / 1.8; holoRing2.position.set(0, 9, 0); scene.add(holoRing2);
 
   const figures = new Map();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.85, 22, 16),
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(1.22, 22, 16),
     new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
   ball.castShadow = true; scene.add(ball);
   const markerC = document.createElement('canvas'); markerC.width = 128; markerC.height = 128;
@@ -66,7 +66,7 @@ export function createRenderer(canvas) {
   const markerTex = new THREE.CanvasTexture(markerC);
   const ballMarker = new THREE.Sprite(new THREE.SpriteMaterial({ map: markerTex, transparent: true, depthWrite: false, opacity: 0.9 }));
   scene.add(ballMarker);
-  const ballHalo = new THREE.Mesh(new THREE.SphereGeometry(1.0, 18, 12),
+  const ballHalo = new THREE.Mesh(new THREE.SphereGeometry(1.28, 18, 12),
     new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false }));
   scene.add(ballHalo);
   const ballRing = ringMesh(0xffffff, 1.05); scene.add(ballRing);
@@ -114,6 +114,13 @@ export function createRenderer(canvas) {
   }
   const pressRings = [ringMesh(0xff5147, 1.25), ringMesh(0xff5147, 1.25), ringMesh(0xff5147, 1.25)];
   pressRings.forEach((r) => { r.visible = false; scene.add(r); });
+  // Presser stamina bars: pressing costs legs, and the viewer can see the price.
+  const pressBars = [0, 1].map(() => {
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.36), new THREE.MeshBasicMaterial({ color: 0x0a1626, transparent: true, opacity: 0.85, depthWrite: false }));
+    const fg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.24), new THREE.MeshBasicMaterial({ color: 0xff8a5c, depthWrite: false }));
+    bg.visible = fg.visible = false; scene.add(bg, fg);
+    return { bg, fg };
+  });
   const offsideStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.35, WORLD.width),
     new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.5, depthWrite: false }));
   offsideStrip.rotation.x = -Math.PI / 2; offsideStrip.position.y = 0.05; scene.add(offsideStrip);
@@ -253,11 +260,18 @@ export function createRenderer(canvas) {
       const p = findPlayer(state, id);
       if (!p) continue;
       const w = toWorld(p.x, p.y);
-      const bg = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.3), new THREE.MeshBasicMaterial({ color: 0x0a1626, transparent: true, opacity: 0.85, depthWrite: false }));
-      bg.position.set(w.x, 3.6, w.z); bg.quaternion.copy(camera.quaternion); tacticGroup.add(bg);
+      const bg = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 0.42), new THREE.MeshBasicMaterial({ color: 0x0a1626, transparent: true, opacity: 0.85, depthWrite: false }));
+      bg.position.set(w.x, 3.9, w.z); bg.quaternion.copy(camera.quaternion); tacticGroup.add(bg);
       const frac = Math.max(0, Math.min(1, p.stamina / 100));
-      const fg = new THREE.Mesh(new THREE.PlaneGeometry(2.2 * frac, 0.2), new THREE.MeshBasicMaterial({ color: frac > 0.45 ? 0x3dff8e : frac > 0.22 ? 0xffd166 : 0xff5147, depthWrite: false }));
-      fg.position.set(w.x - 1.1 * (1 - frac), 3.6, w.z); fg.quaternion.copy(camera.quaternion); tacticGroup.add(fg);
+      const fg = new THREE.Mesh(new THREE.PlaneGeometry(3.1 * frac, 0.28), new THREE.MeshBasicMaterial({ color: frac > 0.45 ? 0x3dff8e : frac > 0.22 ? 0xffd166 : 0xff5147, depthWrite: false }));
+      fg.position.set(w.x - 1.55 * (1 - frac), 3.9, w.z); fg.quaternion.copy(camera.quaternion); tacticGroup.add(fg);
+    }
+    // Team shape lines: the back four and midfield three hold their structure.
+    for (const line of [['LAN-2', 'LAN-3', 'LAN-4', 'LAN-5'], ['LAN-6', 'LAN-8', 'LAN-10']]) {
+      const pts = line.map((id) => findPlayer(state, id)).filter(Boolean).map((p) => { const w = toWorld(p.x, p.y); return new THREE.Vector3(w.x, 0.12, w.z); });
+      if (pts.length < 2) continue;
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      tacticGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x2fe8cf, transparent: true, opacity: 0.4 })));
     }
     // The shot path the move is building toward: a rising arc to the far corner.
     if (state.shotPath) {
@@ -273,6 +287,7 @@ export function createRenderer(canvas) {
 
   function syncPress(state, time) {
     pressRings.forEach((r) => { r.visible = false; });
+    pressBars.forEach((b) => { b.bg.visible = b.fg.visible = false; });
     const owner = ballOwner(state);
     if (!owner || state.phase !== 'play') return;
     const pressers = state.players.filter((p) => p.team !== owner.team && p.role !== 'GK')
@@ -286,6 +301,13 @@ export function createRenderer(canvas) {
       const pulse = 1 + Math.sin(time * 6 + i) * 0.12;
       ring.scale.setScalar(pulse * clamp(190 / Math.max(40, d), 0.8, 1.5));
       ring.visible = true;
+      const bar = pressBars[i];
+      if (bar) {
+        const frac = Math.max(0.05, Math.min(1, p.stamina / 100));
+        bar.bg.position.set(w.x, 3.7, w.z); bar.bg.quaternion.copy(camera.quaternion); bar.bg.visible = true;
+        bar.fg.scale.x = frac;
+        bar.fg.position.set(w.x - 1.3 * (1 - frac), 3.7, w.z); bar.fg.quaternion.copy(camera.quaternion); bar.fg.visible = true;
+      }
     });
   }
 
@@ -315,8 +337,8 @@ export function createRenderer(canvas) {
     } else if (state.phase === 'fulltime') {
       targetPos = new THREE.Vector3(0, 52, 88); targetLook = new THREE.Vector3(0, 0, 0);
     } else if (shotKind === 'cover') {
-      // Wide PES broadcast: the whole third-man sequence breathes, figures still readable.
-      targetPos = new THREE.Vector3(16, 19, 50); targetLook = new THREE.Vector3(25, 1, -2);
+      // Full-pitch broadcast: both goals, both shapes and the move in one frame.
+      targetPos = new THREE.Vector3(-4, 38, 78); targetLook = new THREE.Vector3(2, 0, 0);
     } else {
       // Side broadcast angle drifting with the ball's third, like a TV match camera.
       targetPos = new THREE.Vector3(ballW.x * 0.42 + 6, 25, 63);
@@ -362,7 +384,7 @@ export function createRenderer(canvas) {
     ball.rotation.x += (state.ball.vy || 0) * dt * 0.02;
     ballHalo.position.copy(ball.position);
     ballMarker.position.copy(ball.position);
-    ballMarker.scale.setScalar(Math.max(2.2, camera.position.distanceTo(ball.position) * 0.052));
+    ballMarker.scale.setScalar(Math.max(3.4, camera.position.distanceTo(ball.position) * 0.09));
     ballRing.position.set(bw.x, 0.05, bw.z);
     ballRing.scale.setScalar(1 + Math.sin(time * 5) * 0.08);
     ballShadow.position.set(bw.x, 0.03, bw.z);

@@ -1,0 +1,65 @@
+{
+ "ts_wib": "2026-12-08 11:23:59",
+ "round": "r20",
+ "prejudge": {
+  "multos/openai-gpt6-luna-standard": null,
+  "multos/openai-gpt6-astra": {
+   "c1": 18,
+   "c2": 17,
+   "c3": 16,
+   "c4": 16,
+   "c5": 18,
+   "total": 85,
+   "weakest": "The ball is a tiny, low-contrast dot that barely reads in the wide broadcast view, so it is hard to follow in motion despite the polished HUD and stadium.",
+   "predicted_place": "2-5"
+  }
+ },
+ "duel_vs_sundown": {
+  "multos/openai-gpt6-luna-standard": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "A wins because its coherent 3D stadium presentation and visible passing-and-shot feedback feel more complete and polished, while B reads as a tactical diagram cluttered with overlays."
+     },
+     "our_score": 0.7
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "A makes the complete match and tactical depth unmistakably visible with both goals plus clear passing, pressing, shooting, and stamina systems, while B emphasizes 3D atmosphere more than mechanical depth."
+     },
+     "our_score": 0.3
+    }
+   ],
+   "bt": 0.5
+  },
+  "multos/openai-gpt6-astra": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "A",
+      "margin": 3,
+      "reason": "Entry A delivers a cleaner, more polished match presentation with clearer passing trajectories, shot feedback, and readable gameplay than Entry B\u2019s heavily obstructed interface."
+     },
+     "our_score": 0.8
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 2,
+      "reason": "B\u2019s lively 3D presentation makes passing routes, rising shots, player readability, and crowd energy clearer than A\u2019s similarly deep but cluttered tactical HUD."
+     },
+     "our_score": 0.7
+    }
+   ],
+   "bt": 0.75
+  }
+ }
+}
