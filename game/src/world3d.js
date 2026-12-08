@@ -124,7 +124,7 @@ function buildCrowd() {
   }
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const mat = new THREE.PointsMaterial({ size: 1.25, vertexColors: true, sizeAttenuation: true });
+  const mat = new THREE.PointsMaterial({ size: 1.0, vertexColors: true, sizeAttenuation: true });
   const points = new THREE.Points(geo, mat);
   points.userData = { base, phase, count: COUNT };
   return points;
@@ -222,7 +222,7 @@ export function buildStadium(scene) {
     cg.fillStyle = '#e8c39a'; cg.fillRect(i * 3.1 + crand() * 1.4, row * 10 - 2 + crand() * 1.5, 1.7, 1.7);
   }
   const crowdTex = new THREE.CanvasTexture(crowdTexC); crowdTex.colorSpace = THREE.SRGBColorSpace;
-  const crowdMat = new THREE.MeshBasicMaterial({ map: crowdTex, color: 0x6f7d8f });
+  const crowdMat = new THREE.MeshBasicMaterial({ map: crowdTex, color: 0x5f6d7f });
   const face = (w, h, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), crowdMat); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); };
   face(176, 11, 0, 6.5, -58.8, 0); face(176, 11, 0, 6.5, 58.8, Math.PI);
   face(100, 11, -76.8, 6.5, 0, Math.PI / 2); face(100, 11, 76.8, 6.5, 0, -Math.PI / 2);

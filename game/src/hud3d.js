@@ -25,17 +25,14 @@ export function drawScorebug(ctx, state) {
   const possTotal = Math.max(1, state.stats.LAN.possession + state.stats.PRE.possession);
   const poss = Math.round((state.stats.LAN.possession / possTotal) * 100);
   ctx.fillStyle = 'rgba(4,14,24,0.66)'; ctx.fillRect(x, y + 66, 430, 20);
-  text(ctx, `POSS ${poss}% · xG ${state.stats.LAN.xg.toFixed(2)}–${state.stats.PRE.xg.toFixed(2)} · CORNERS ${state.stats.LAN.corners}–${state.stats.PRE.corners}${state.lastXg ? ` · SHOT xG ${state.lastXg.value.toFixed(2)}` : ''}`, x + 8, y + 76, 13.5, 'rgba(207,232,255,0.95)');
-  // Stamina of the controlled player, integrated under the scorebug — no separate card.
+  text(ctx, `POSS ${poss}% · xG ${state.stats.LAN.xg.toFixed(2)}–${state.stats.PRE.xg.toFixed(2)} · CORNERS ${state.stats.LAN.corners}–${state.stats.PRE.corners}`, x + 8, y + 76, 13.5, 'rgba(207,232,255,0.95)');
+  // Stamina of the controlled player as one slim bar on the scorebug's lower edge.
   const active = findPlayer(state, state.activeId);
   if (active && state.phase === 'play') {
-    ctx.fillStyle = 'rgba(4,14,24,0.66)'; ctx.fillRect(x, y + 88, 430, 16);
-    text(ctx, `#${active.number} STAMINA`, x + 8, y + 96, 11.5, '#9fd8b8');
-    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x + 104, y + 92, 180, 7);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x, y + 84, w, 4);
     ctx.fillStyle = active.stamina > 45 ? '#3dff8e' : active.stamina > 22 ? '#ffd166' : '#ff5147';
-    ctx.fillRect(x + 104, y + 92, 180 * clamp(active.stamina / 100, 0, 1), 7);
-    if (state.combo.count >= 2) text(ctx, `LANE COMBO x${state.combo.count}`, x + 424, y + 96, 12, '#ffd166', 'right', '900');
-    if (state.charging) { ctx.fillStyle = '#ffc94d'; ctx.fillRect(x + 104, y + 101, 180 * clamp(state.charge || 0, 0, 1), 3); }
+    ctx.fillRect(x, y + 84, w * clamp(active.stamina / 100, 0, 1), 4);
+    if (state.combo.count >= 2) text(ctx, `LANE COMBO x${state.combo.count}`, x + w - 8, y + 76, 12, '#ffd166', 'right', '900');
   }
 }
 
@@ -155,7 +152,6 @@ export function drawHud(ctx, state) {
   if (state.phase === 'menu') { drawMenu(ctx, state); return; }
   if (state.phase === 'fulltime') { drawFullTime(ctx, state); return; }
   drawScorebug(ctx, state);
-  drawTicker(ctx, state);
   drawBanner(ctx, state);
 
 }
