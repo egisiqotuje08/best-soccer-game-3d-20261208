@@ -64,7 +64,7 @@ export function buildFigure(player) {
 
   g.add(legL, legR, shortsMesh, torso, sash, numPlane, armL, armR, head, hair);
   g.userData = { legL, legR, armL, armR, head, phase: (player.number * 1.7) % (Math.PI * 2) };
-  g.scale.setScalar(1.3); // slightly heroic proportions so kits read at broadcast distance
+  g.scale.setScalar(1.48); // slightly heroic proportions so kits read at broadcast distance
   return g;
 }
 

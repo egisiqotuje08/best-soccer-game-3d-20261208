@@ -160,6 +160,10 @@ export function buildStadium(scene) {
     const panel = new THREE.Mesh(new THREE.BoxGeometry(7, 3.4, 0.4), panelMat);
     panel.position.set(x, 34.5, z); panel.lookAt(0, 0, 0); scene.add(panel);
     const glow = new THREE.PointLight(0xeaf6ff, 900, 260, 1.8); glow.position.set(x, 33, z); scene.add(glow);
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(16, 46, 20, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.05, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    beam.position.set(x * 0.72, 16, z * 0.72); beam.rotation.z = x > 0 ? 0.42 : -0.42; beam.rotation.x = z > 0 ? -0.42 : 0.42;
+    scene.add(beam);
   }
 
   // Advertising boards with original LANEWARD slogans.

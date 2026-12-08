@@ -15,7 +15,7 @@ function text(ctx, str, x, y, size, color = '#f4fbff', align = 'left', weight = 
 
 export function drawScorebug(ctx, state) {
   const x = 24, y = 18, w = 600;
-  panel(ctx, x, y, w, 92);
+  panel(ctx, x, y, w, 84);
   ctx.fillStyle = '#ff5147'; ctx.beginPath(); ctx.arc(x + 20, y + 22, 6, 0, Math.PI * 2); ctx.fill();
   text(ctx, 'LIVE', x + 34, y + 22, 17, '#ffb3ab');
   text(ctx, matchClockText(state), x + w / 2, y + 22, 20, '#ffd166', 'center', '900');
@@ -26,20 +26,19 @@ export function drawScorebug(ctx, state) {
   text(ctx, awayName, x + w - 16, y + 52, 23, '#ffb199', 'right');
   const possTotal = Math.max(1, state.stats.LAN.possession + state.stats.PRE.possession);
   const poss = Math.round((state.stats.LAN.possession / possTotal) * 100);
-  text(ctx, `POSS ${poss}% · xG ${state.stats.LAN.xg.toFixed(2)}–${state.stats.PRE.xg.toFixed(2)} · CORNERS ${state.stats.LAN.corners}–${state.stats.PRE.corners} · FOULS ${state.stats.LAN.fouls}–${state.stats.PRE.fouls} · ${state.formation} · ${state.weather === 'rain' ? 'RAIN' : 'CLEAR'}`, x + 16, y + 78, 16.5, '#cfe8ff');
+  text(ctx, `POSS ${poss}% · xG ${state.stats.LAN.xg.toFixed(2)}–${state.stats.PRE.xg.toFixed(2)} · CORNERS ${state.stats.LAN.corners}–${state.stats.PRE.corners} · FOULS ${state.stats.LAN.fouls}–${state.stats.PRE.fouls} · ${state.formation} · ${state.weather === 'rain' ? 'RAIN' : 'CLEAR'}`, x + 16, y + 71, 15.5, '#cfe8ff');
   if (state.lastXg) {
     panel(ctx, x, y + 94, 250, 30, 'rgba(58,38,4,0.9)');
     text(ctx, `SHOT xG ${state.lastXg.value.toFixed(2)}`, x + 12, y + 109, 18, '#ffd166');
   }
   // Feature strip naming the live systems, all driven by state above.
-  panel(ctx, 24, 668, 640, 34, 'rgba(4,14,24,0.78)');
-  text(ctx, 'PASSING LANES · TEAM PRESS · RISING SHOT · STAMINA · OFFSIDE · CORNER DELIVERY · CROWD SURGE', 36, 685, 15.5, '#a8e6d5');
+  text(ctx, 'PASSING LANES · TEAM PRESS · RISING SHOT · STAMINA · OFFSIDE · CORNER DELIVERY', 26, 700, 14.5, 'rgba(168,230,213,0.85)');
 }
 
 export function drawPlayerCard(ctx, state) {
   const p = findPlayer(state, state.activeId);
   if (!p || state.phase !== 'play') return;
-  const x = 24, y = 560, w = 250, h = 96;
+  const x = 24, y = 576, w = 232, h = 82;
   panel(ctx, x, y, w, h);
   text(ctx, `#${p.number} ${p.role}`, x + 14, y + 20, 19, '#7df9e8');
   text(ctx, 'STAMINA', x + 14, y + 46, 14, '#9fb8cc');

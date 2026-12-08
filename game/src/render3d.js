@@ -43,11 +43,11 @@ export function createRenderer(canvas) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1280 / 720, 0.1, 600);
+  const camera = new THREE.PerspectiveCamera(44, 1280 / 720, 0.1, 600);
   const stadium = buildStadium(scene);
 
   const figures = new Map();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.56, 20, 14),
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.66, 20, 14),
     new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
   ball.castShadow = true; scene.add(ball);
   const ballShadow = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20),
@@ -57,7 +57,41 @@ export function createRenderer(canvas) {
 
   const laneGroup = new THREE.Group(); scene.add(laneGroup);
   const ribbonGroup = new THREE.Group(); scene.add(ribbonGroup);
-  const activeRing = ringMesh(0xffd166, 1.3); scene.add(activeRing);
+  const activeRing = ringMesh(0xffd166, 1.45); scene.add(activeRing);
+  const tagGroup = new THREE.Group(); scene.add(tagGroup);
+  const tagCache = new Map();
+  function numberTag(player) {
+    if (!tagCache.has(player.id)) {
+      const c = document.createElement('canvas'); c.width = 96; c.height = 96;
+      const g = c.getContext('2d');
+      g.fillStyle = player.team === 'LAN' ? 'rgba(6,60,54,0.92)' : 'rgba(74,20,10,0.92)';
+      g.beginPath(); g.arc(48, 48, 40, 0, Math.PI * 2); g.fill();
+      g.lineWidth = 5; g.strokeStyle = player.team === 'LAN' ? '#12c9b8' : '#ff6a4d'; g.stroke();
+      g.font = '900 52px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
+      g.fillText(String(player.number), 48, 52);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      tagCache.set(player.id, new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    }
+    const sprite = new THREE.Sprite(tagCache.get(player.id));
+    sprite.scale.setScalar(1.5); return sprite;
+  }
+  function syncTags(state) {
+    tagGroup.clear();
+    if (state.phase !== 'play') return;
+    const owner = ballOwner(state);
+    const tagged = new Set();
+    if (owner) tagged.add(owner.id);
+    const active = findPlayer(state, state.activeId);
+    if (active) tagged.add(active.id);
+    if (owner && owner.team === 'LAN') for (const lane of visibleLanes(state, owner)) tagged.add(lane.mate.id);
+    for (const id of tagged) {
+      const p = findPlayer(state, id); if (!p) continue;
+      const tag = numberTag(p);
+      const w = toWorld(p.x, p.y);
+      tag.position.set(w.x, 3.4, w.z);
+      tagGroup.add(tag);
+    }
+  }
   const pressRings = [ringMesh(0xff5147, 1.25), ringMesh(0xff5147, 1.25), ringMesh(0xff5147, 1.25)];
   pressRings.forEach((r) => { r.visible = false; scene.add(r); });
   const offsideStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.35, WORLD.width),
@@ -164,14 +198,14 @@ export function createRenderer(canvas) {
       targetPos = new THREE.Vector3(goalX * 0.55, 13, 30);
       targetLook = new THREE.Vector3(goalX, 1.2, ballW.z * 0.7);
     } else if (shotKind === 'attack' || shotKind === 'corner' || shotKind === 'lanes') {
-      targetPos = new THREE.Vector3(ballW.x * 0.72, 26, 46);
+      targetPos = new THREE.Vector3(ballW.x * 0.78, 19, 37);
       targetLook = new THREE.Vector3(ballW.x, 0, ballW.z * 0.5);
     } else if (state.phase === 'fulltime' || shotKind === 'cover') {
-      targetPos = new THREE.Vector3(0, 60, 92); targetLook = new THREE.Vector3(0, 0, 0);
+      targetPos = new THREE.Vector3(13, 47, 83); targetLook = new THREE.Vector3(9, 0, 0);
     } else {
       // Broadcast wide: whole pitch in frame, drifting with the ball's third.
-      targetPos = new THREE.Vector3(ballW.x * 0.26, 60, 92);
-      targetLook = new THREE.Vector3(ballW.x * 0.42, 0, 0);
+      targetPos = new THREE.Vector3(ballW.x * 0.3 + 8, 47, 83);
+      targetLook = new THREE.Vector3(ballW.x * 0.45 + 4, 0, 0);
     }
     const k = shotKind ? 1 : 1 - Math.exp(-dt * 2.2);
     camState.pos.lerp(targetPos, k); camState.look.lerp(targetLook, k);
@@ -201,7 +235,7 @@ export function createRenderer(canvas) {
     }
     // Ball, its rising shadow and the amber trail.
     const bw = toWorld(state.ball.x, state.ball.y, state.ball.z || 0);
-    ball.position.set(bw.x, Math.max(0.56, bw.y), bw.z);
+    ball.position.set(bw.x, Math.max(0.66, bw.y), bw.z);
     ball.rotation.z -= (state.ball.vx || 0) * dt * 0.02;
     ball.rotation.x += (state.ball.vy || 0) * dt * 0.02;
     ballShadow.position.set(bw.x, 0.03, bw.z);
@@ -222,6 +256,7 @@ export function createRenderer(canvas) {
     }
 
     syncLanes(state, time);
+    syncTags(state);
     syncRibbon(state);
     syncPress(state, time);
 
