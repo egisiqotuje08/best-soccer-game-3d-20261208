@@ -47,9 +47,13 @@ export function createRenderer(canvas) {
   const stadium = buildStadium(scene);
 
   const figures = new Map();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.78, 20, 14),
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.95, 22, 16),
     new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
   ball.castShadow = true; scene.add(ball);
+  const ballHalo = new THREE.Mesh(new THREE.SphereGeometry(1.25, 18, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false }));
+  scene.add(ballHalo);
+  const ballRing = ringMesh(0xffffff, 1.05); scene.add(ballRing);
   const ballShadow = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20),
     new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4, depthWrite: false }));
   ballShadow.rotation.x = -Math.PI / 2; ballShadow.position.y = 0.03; scene.add(ballShadow);
@@ -99,7 +103,7 @@ export function createRenderer(canvas) {
   offsideStrip.rotation.x = -Math.PI / 2; offsideStrip.position.y = 0.05; scene.add(offsideStrip);
 
   // Confetti: one Points cloud recycled above the scoring end.
-  const CONF = 240;
+  const CONF = 130;
   const confGeo = new THREE.BufferGeometry();
   const confPos = new Float32Array(CONF * 3), confCol = new Float32Array(CONF * 3);
   const confSeed = [];
@@ -110,7 +114,7 @@ export function createRenderer(canvas) {
   }
   confGeo.setAttribute('position', new THREE.BufferAttribute(confPos, 3));
   confGeo.setAttribute('color', new THREE.BufferAttribute(confCol, 3));
-  const confetti = new THREE.Points(confGeo, new THREE.PointsMaterial({ size: 0.42, vertexColors: true, transparent: true, opacity: 0.9 }));
+  const confetti = new THREE.Points(confGeo, new THREE.PointsMaterial({ size: 0.36, vertexColors: true, transparent: true, opacity: 0.75 }));
   confetti.visible = false; scene.add(confetti);
 
   // Rain: falling streak points shown only in wet weather.
@@ -253,9 +257,12 @@ export function createRenderer(canvas) {
     }
     // Ball, its rising shadow and the amber trail.
     const bw = toWorld(state.ball.x, state.ball.y, state.ball.z || 0);
-    ball.position.set(bw.x, Math.max(0.78, bw.y), bw.z);
+    ball.position.set(bw.x, Math.max(0.95, bw.y), bw.z);
     ball.rotation.z -= (state.ball.vx || 0) * dt * 0.02;
     ball.rotation.x += (state.ball.vy || 0) * dt * 0.02;
+    ballHalo.position.copy(ball.position);
+    ballRing.position.set(bw.x, 0.05, bw.z);
+    ballRing.scale.setScalar(1 + Math.sin(time * 5) * 0.08);
     ballShadow.position.set(bw.x, 0.03, bw.z);
     const h = clamp(bw.y / 4, 0, 1);
     ballShadow.scale.setScalar(1 - h * 0.55);

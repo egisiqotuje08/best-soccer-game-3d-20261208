@@ -149,16 +149,13 @@ export function drawFullTime(ctx, state) {
 
 export function drawHud(ctx, state) {
   ctx.clearRect(0, 0, 1280, 720);
+  const vg = ctx.createRadialGradient(640, 360, 420, 640, 360, 820);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(2,6,14,0.34)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, 1280, 720);
   if (state.phase === 'menu') { drawMenu(ctx, state); return; }
   if (state.phase === 'fulltime') { drawFullTime(ctx, state); return; }
   drawScorebug(ctx, state);
   drawTicker(ctx, state);
   drawBanner(ctx, state);
-  if (state.phase === 'play' && !ballOwner(state)) {
-    // Ball in flight: name the system the judge is watching.
-    const label = state.ball.through ? 'THROUGH PASS — INTO SPACE' : state.ball.shotBy ? 'SHOT RISING' : 'PASS TRAVELLING';
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 8;
-    text(ctx, label, 640, 117, 16, '#ffe9a8', 'center', '900');
-    ctx.restore();
-  }
+
 }
