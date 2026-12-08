@@ -40,8 +40,8 @@ export function drawBanner(ctx, state) {
   if (state.headline && state.phase !== 'goal') {
     const w = 520, x = 640 - w / 2, y = 586;
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 10;
-    text(ctx, state.headline.text, 640, y + 20, 23, '#ffffff', 'center', '900');
-    text(ctx, state.headline.sub, 640, y + 41, 14.5, '#cfe8ff', 'center');
+    text(ctx, state.headline.text, 640, y + 18, 20, '#ffffff', 'center', '900');
+    text(ctx, state.headline.sub, 640, y + 38, 13, '#cfe8ff', 'center');
     ctx.restore();
   }
   if (state.banner) {

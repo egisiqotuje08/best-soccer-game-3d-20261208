@@ -170,6 +170,14 @@ export function buildStadium(scene) {
     const panel = new THREE.Mesh(new THREE.BoxGeometry(7, 3.4, 0.4), panelMat);
     panel.position.set(x, 34.5, z); panel.lookAt(0, 0, 0); scene.add(panel);
     const glow = new THREE.PointLight(0xeaf6ff, 900, 260, 1.8); glow.position.set(x, 33, z); scene.add(glow);
+    const haloC = document.createElement('canvas'); haloC.width = 128; haloC.height = 128;
+    const hg = haloC.getContext('2d');
+    const hgrad = hg.createRadialGradient(64, 64, 4, 64, 64, 62);
+    hgrad.addColorStop(0, 'rgba(255,255,240,0.95)'); hgrad.addColorStop(0.35, 'rgba(200,230,255,0.4)'); hgrad.addColorStop(1, 'rgba(200,230,255,0)');
+    hg.fillStyle = hgrad; hg.fillRect(0, 0, 128, 128);
+    const haloTex = new THREE.CanvasTexture(haloC);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    halo.scale.setScalar(17); halo.position.set(x, 33, z); scene.add(halo);
     const beam = new THREE.Mesh(new THREE.ConeGeometry(16, 46, 20, 1, true),
       new THREE.MeshBasicMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.032, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
     beam.position.set(x * 0.72, 16, z * 0.72); beam.rotation.z = x > 0 ? 0.42 : -0.42; beam.rotation.x = z > 0 ? -0.42 : 0.42;

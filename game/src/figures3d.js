@@ -40,6 +40,33 @@ function kitTexture(team, number, isGk, front = false) {
   return tex;
 }
 
+// Wrap-around kit for the tapered torso: wordmark at the front seam, big number on the back.
+function kitCylinderTexture(team, number, isGk) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const g = c.getContext('2d');
+  const shirt = isGk ? (team.key === 'LAN' ? '#ffd166' : '#22252b') : team.shirt;
+  const dark = isGk ? '#c9a13b' : team.shirtDark;
+  g.fillStyle = shirt; g.fillRect(0, 0, 1024, 512);
+  const grad = g.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, 'rgba(255,255,255,0.12)'); grad.addColorStop(1, 'rgba(0,0,0,0.16)');
+  g.fillStyle = grad; g.fillRect(0, 0, 1024, 512);
+  g.fillStyle = dark; g.fillRect(0, 0, 1024, 46); // collar band
+  g.fillStyle = team.key === 'LAN' ? '#ffd166' : '#ffffff';
+  g.beginPath(); g.moveTo(0, 330); g.lineTo(1024, 190); g.lineTo(1024, 248); g.lineTo(0, 388); g.closePath(); g.fill(); // diagonal sash
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  // Back number centred at u=0.5.
+  g.font = '900 270px Arial'; g.lineWidth = 20; g.strokeStyle = 'rgba(0,0,0,0.45)';
+  g.strokeText(String(number), 512, 190); g.fillStyle = '#ffffff'; g.fillText(String(number), 512, 190);
+  g.font = '700 42px Arial'; g.fillText(team.key === 'LAN' ? 'LANEWARD' : 'PRESSFORD', 512, 400);
+  // Front wordmark straddling the u=0 seam.
+  g.font = '900 74px Arial';
+  g.fillText(team.key === 'LAN' ? 'LANEWARD' : 'PRESSFORD', 0, 180); g.fillText(team.key === 'LAN' ? 'LANEWARD' : 'PRESSFORD', 1024, 180);
+  g.font = '900 84px Arial'; g.fillText(String(number), 150, 100); g.fillText(String(number), 874, 100);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  return tex;
+}
+
 function faceTexture(skinHex, hairHex, seed) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const g = c.getContext('2d');
@@ -111,16 +138,17 @@ export function buildFigure(player) {
   const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 0.29), new THREE.MeshBasicMaterial({ color: player.team === 'LAN' ? 0xffd166 : 0xffffff }));
   stripe.position.y = 0.86;
 
-  const kitBack = kitTexture(team, player.number, isGk);
-  const kitFront = kitTexture(team, player.number, isGk, true);
   const sideMat = new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.82 });
-  const torsoMats = [sideMat, sideMat, sideMat, sideMat,
-    new THREE.MeshStandardMaterial({ map: kitFront, roughness: 0.68, emissive: 0x111111 }),
-    new THREE.MeshStandardMaterial({ map: kitBack, roughness: 0.68, emissive: 0x111111 })];
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.28), torsoMats);
-  torso.position.y = 1.42; torso.castShadow = true;
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.2, 0.3), torsoMats);
-  chest.position.y = 1.66; chest.castShadow = true;
+  const torsoMats = [new THREE.MeshStandardMaterial({ map: kitCylinderTexture(team, player.number, isGk), roughness: 0.68, emissive: 0x111111 }), sideMat, sideMat];
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.185, 0.62, 12), torsoMats);
+  torso.scale.z = 0.62; torso.position.y = 1.42; torso.castShadow = true;
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), sideMat);
+  chest.scale.set(1.15, 0.62, 0.68); chest.position.y = 1.7; chest.castShadow = true;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 8), new THREE.MeshStandardMaterial({ color: skin, roughness: 0.75 }));
+  neck.position.y = 1.8;
+  const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), sideMat);
+  shoulderL.position.set(-0.3, 1.68, 0);
+  const shoulderR = shoulderL.clone(); shoulderR.position.x = 0.3;
 
   const armL = buildArm(shirtHex, skin); armL.shoulder.position.x = -0.32;
   const armR = buildArm(shirtHex, skin); armR.shoulder.position.x = 0.32;
@@ -139,7 +167,7 @@ export function buildFigure(player) {
     new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.02;
 
-  g.add(legL.hip, legR.hip, shorts, stripe, torso, chest, armL.shoulder, armR.shoulder, head, face, hair, blob);
+  g.add(legL.hip, legR.hip, shorts, stripe, torso, chest, neck, shoulderL, shoulderR, armL.shoulder, armR.shoulder, head, face, hair, blob);
   g.scale.setScalar(1.32);
   g.userData = { legL, legR, armL, armR, head, phase: (player.number * 1.7) % (Math.PI * 2), kick: 0, kickLeg: 1 };
   return g;
