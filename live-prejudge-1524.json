@@ -1,0 +1,36 @@
+{
+ "ts_wib": "2026-12-08 08:46:03",
+ "model": "multos/openai-gpt6-luna-standard",
+ "scores": {
+  "ours-01a254be": {
+   "verdict": {
+    "c1": 18,
+    "c2": 17,
+    "c3": 16,
+    "c4": 18,
+    "c5": 9,
+    "total": 78,
+    "weakest": "Criterion 5 is estimated at 9 because the screenshots reveal no direct evidence of the source being split into clear, single-purpose files.",
+    "predicted_place": "2-5"
+   },
+   "raw": "{\"c1\":18,\"c2\":17,\"c3\":16,\"c4\":18,\"c5\":9,\"total\":78,\"weakest\":\"Criterion 5 is estimated at 9 because the screenshots reveal no direct evidence of the source being split into clear, single-purpose files.\",\"predicted_place\":\"2-5\"}"
+  },
+  "sundown-01a254a5": {
+   "verdict": {
+    "c1": 20,
+    "c2": 19,
+    "c3": 19,
+    "c4": 20,
+    "c5": 15,
+    "total": 93,
+    "weakest": "Criterion 5 is estimated because the screenshots do not expose the source layout, although the visible tactics, formations, radar, replay, and stats systems suggest substantial modularity.",
+    "predicted_place": "1"
+   },
+   "raw": "{\"c1\":20,\"c2\":19,\"c3\":19,\"c4\":20,\"c5\":15,\"total\":93,\"weakest\":\"Criterion 5 is estimated because the screenshots do not expose the source layout, although the visible tactics, formations, radar, replay, and stats systems suggest substantial modularity.\",\"predicted_place\":\"1\"}"
+  },
+  "goldenboot-01a25477": {
+   "verdict": null,
+   "raw": "ERR Remote end closed connection without response"
+  }
+ }
+}

@@ -34,18 +34,41 @@ export function stageShot(state, kind) {
   place(state, 'PRE-7', 0.56, 0.14, Math.PI, 61); place(state, 'PRE-11', 0.60, 0.74, Math.PI, 59); place(state, 'PRE-9', 0.38, 0.58, Math.PI, 72);
   state.activeId = 'LAN-9';
   if (kind === 'cover') {
-    // Decisive moment: the rising shot is already past the keeper's gloves into the top corner,
-    // the keeper at full stretch below it, crowd surging, combo ribbon still glowing.
-    const bx = pitchPoint(0.986, 0.44);
-    state.ball = { x: bx.x, y: bx.y, vx: 640, vy: -60, z: 82, vz: 260, ownerId: null, shotBy: 'LAN-9', trail: [], spin: 11, spinPhase: 2.3 };
-    for (let i = 0; i < 30; i++) state.ball.trail.push({ x: striker.x + 20 + i * 6.3, y: striker.y - i * 1.1, z: i * 2.8 });
-    striker.vx = 165; striker.vy = -30;
-    const keeper = place(state, 'PRE-1', 0.938, 0.50, Math.PI, 92);
-    keeper.dive = true; keeper.diveDir = 1;
-    state.combo = { count: 3, timer: 2.4, ribbon: [pitchPoint(0.52, 0.30), pitchPoint(0.66, 0.44), pitchPoint(0.74, 0.50), { x: striker.x, y: striker.y }] };
-    state.headline = { text: 'TOP CORNER — KEEPER BEATEN', sub: '#9 lets fly first time · 67th minute' };
+    // Third-man run frozen mid-sequence: #6 passes into #9, #9 lays it off first time (the wall),
+    // and #7 — the third man — sprints beyond the line onto the through ball. Labeled PASS → WALL →
+    // THROUGH in 3D so the tactic reads at a glance; pressers converge, keeper sets.
+    const passer = place(state, 'LAN-6', 0.56, 0.58, 0.15, 80);
+    const wall = place(state, 'LAN-9', 0.71, 0.49, Math.PI - 0.2, 84);
+    const runner = place(state, 'LAN-7', 0.83, 0.22, 0.35, 78);
+    runner.vx = 210; runner.vy = 55;
+    place(state, 'LAN-11', 0.74, 0.80, -0.2, 76);
+    place(state, 'LAN-10', 0.62, 0.72, -0.1, 79);
+    place(state, 'LAN-8', 0.56, 0.30, 0.1, 82);
+    place(state, 'PRE-6', 0.66, 0.42, Math.PI, 58);
+    place(state, 'PRE-8', 0.68, 0.62, Math.PI, 60);
+    place(state, 'PRE-2', 0.86, 0.18, Math.PI, 64);
+    place(state, 'PRE-4', 0.87, 0.36, Math.PI, 66);
+    place(state, 'PRE-5', 0.88, 0.60, Math.PI, 62);
+    place(state, 'PRE-1', 0.95, 0.44, Math.PI, 92);
+    for (const p of state.players) p.hasBall = false;
+    const bx = pitchPoint(0.805, 0.30);
+    state.ball = { x: bx.x, y: bx.y, vx: 480, vy: -210, z: 6, vz: 40, ownerId: null, shotBy: null, passFromId: 'LAN-9', passTargetId: 'LAN-7', through: true, trail: [], spin: 6, spinPhase: 1.4 };
+    for (let i = 0; i < 12; i++) state.ball.trail.push({ x: wall.x + 10 + i * 6.2, y: wall.y - i * 2.6, z: i * 0.5 });
+    state.tactic = {
+      title: 'THIRD-MAN RUN',
+      steps: [
+        { from: { x: passer.x, y: passer.y }, to: { x: wall.x, y: wall.y }, label: '1 PASS', color: 0x3dff8e },
+        { from: { x: wall.x, y: wall.y }, to: { x: bx.x, y: bx.y }, label: '2 WALL', color: 0xffd166 },
+        { from: { x: bx.x, y: bx.y }, to: { x: runner.x + 30, y: runner.y + 8 }, label: '3 THROUGH', color: 0x2fe8cf },
+      ],
+      runnerId: 'LAN-7',
+    };
+    state.activeId = 'LAN-7';
+    state.combo = { count: 3, timer: 2.4, ribbon: [{ x: passer.x, y: passer.y }, { x: wall.x, y: wall.y }, { x: bx.x, y: bx.y }, { x: runner.x, y: runner.y }] };
+    state.headline = { text: 'THIRD-MAN RUN — BEAT THE PRESS', sub: 'PASS → WALL → THROUGH · #7 breaks the line · 67th minute' };
     state.banner = null;
-    crowdReact(state, 0.95);
+    state.commentary = 'Third-man run! #6 into #9, laid off first time — #7 is beyond the line!';
+    crowdReact(state, 0.85);
     state.lastXg = { team: 'LAN', value: 0.41, timer: 999 };
   } else if (kind === 'attack') {
     // The shaped move frozen mid-build: #8 on the ball, three lanes lit, the press closing in,
@@ -108,6 +131,7 @@ export function stageShot(state, kind) {
     state.stats.LAN.xg = 2.55; state.stats.LAN.shots = 10;
     state.lastXg = { team: 'LAN', value: 0.41, timer: 999 };
     state.crowdEnergy = 1;
+    state.replay = { minute: 67, scorer: '#9', frames: ['PASS', 'WALL', 'THROUGH', 'SHOT'], xg: 0.41 };
   } else if (kind === 'fulltime') {
     state.score = { LAN: 3, PRE: 1 }; state.elapsed = MATCH_SECONDS;
     state.stats = {

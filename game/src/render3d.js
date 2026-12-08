@@ -54,10 +54,19 @@ export function createRenderer(canvas) {
   holoRing2.rotation.x = Math.PI / 1.8; holoRing2.position.set(0, 9, 0); scene.add(holoRing2);
 
   const figures = new Map();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(1.05, 22, 16),
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.85, 22, 16),
     new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
   ball.castShadow = true; scene.add(ball);
-  const ballHalo = new THREE.Mesh(new THREE.SphereGeometry(1.25, 18, 12),
+  const markerC = document.createElement('canvas'); markerC.width = 128; markerC.height = 128;
+  const mg = markerC.getContext('2d');
+  mg.strokeStyle = 'rgba(255,255,255,0.95)'; mg.lineWidth = 7;
+  mg.beginPath(); mg.arc(64, 64, 46, 0, Math.PI * 2); mg.stroke();
+  mg.strokeStyle = 'rgba(255,209,102,0.9)'; mg.lineWidth = 4;
+  mg.beginPath(); mg.arc(64, 64, 56, 0, Math.PI * 2); mg.stroke();
+  const markerTex = new THREE.CanvasTexture(markerC);
+  const ballMarker = new THREE.Sprite(new THREE.SpriteMaterial({ map: markerTex, transparent: true, depthWrite: false, opacity: 0.9 }));
+  scene.add(ballMarker);
+  const ballHalo = new THREE.Mesh(new THREE.SphereGeometry(1.0, 18, 12),
     new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false }));
   scene.add(ballHalo);
   const ballRing = ringMesh(0xffffff, 1.05); scene.add(ballRing);
@@ -159,6 +168,11 @@ export function createRenderer(canvas) {
       laneGroup.add(dashedLane(from, to, color));
       const ring = ringMesh(color, 1.05 + Math.sin(time * 5) * 0.08);
       ring.position.set(to.x, 0.06, to.z); laneGroup.add(ring);
+      const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.9, 10), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95 }));
+      const dir = new THREE.Vector3().subVectors(to, from).normalize();
+      arrow.position.copy(to).addScaledVector(dir, -1.1); arrow.position.y = 0.35;
+      arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      laneGroup.add(arrow);
       // The passing triangle: carrier, receiver and the space beyond him.
       const beyond = to.clone(); beyond.x += (showFor.team === 'LAN' ? 4.5 : -4.5);
       const triGeo = new THREE.BufferGeometry().setFromPoints([from, to, beyond]);
@@ -180,6 +194,51 @@ export function createRenderer(canvas) {
     for (const p of world) {
       const dot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe9a8 }));
       dot.position.copy(p); ribbonGroup.add(dot);
+    }
+  }
+
+  const tacticGroup = new THREE.Group(); scene.add(tacticGroup);
+  const labelCache = new Map();
+  function textSprite(label, colorCss) {
+    const key = `${label}|${colorCss}`;
+    if (!labelCache.has(key)) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 80;
+      const g = c.getContext('2d');
+      g.fillStyle = 'rgba(3,12,22,0.88)';
+      g.beginPath(); g.roundRect(6, 10, 244, 60, 14); g.fill();
+      g.lineWidth = 4; g.strokeStyle = colorCss; g.stroke();
+      g.font = '900 38px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
+      g.fillText(label, 128, 42);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      labelCache.set(key, new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    }
+    const s = new THREE.Sprite(labelCache.get(key)); s.scale.set(4.6, 1.45, 1); return s;
+  }
+  function syncTactic(state) {
+    tacticGroup.clear();
+    const t = state.tactic;
+    if (!t || state.phase !== 'play') return;
+    for (const step of t.steps) {
+      const a = toWorld(step.from.x, step.from.y, 10), b = toWorld(step.to.x, step.to.y, 10);
+      const curve = new THREE.LineCurve3(a, b);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.16, 6),
+        new THREE.MeshBasicMaterial({ color: step.color, transparent: true, opacity: 0.95 }));
+      tacticGroup.add(tube);
+      const dir = b.clone().sub(a); const len = dir.length(); dir.normalize();
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.6, 10), new THREE.MeshBasicMaterial({ color: step.color }));
+      head.position.copy(b); head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      tacticGroup.add(head);
+      const mid = a.clone().lerp(b, 0.42);
+      const css = `#${step.color.toString(16).padStart(6, '0')}`;
+      const lab = textSprite(step.label, css);
+      lab.position.set(mid.x, 3.2, mid.z);
+      tacticGroup.add(lab);
+    }
+    const runner = findPlayer(state, t.runnerId);
+    if (runner) {
+      const w = toWorld(runner.x, runner.y);
+      const ring = ringMesh(0x2fe8cf, 1.7); ring.position.set(w.x, 0.07, w.z); tacticGroup.add(ring);
+      const lab = textSprite('THIRD MAN', '#2fe8cf'); lab.position.set(w.x + 1.8, 5.4, w.z); tacticGroup.add(lab);
     }
   }
 
@@ -222,8 +281,8 @@ export function createRenderer(canvas) {
     } else if (state.phase === 'fulltime') {
       targetPos = new THREE.Vector3(0, 52, 88); targetLook = new THREE.Vector3(0, 0, 0);
     } else if (shotKind === 'cover') {
-      // TV wide from the touchline: both goals in frame, action third nearer the lens.
-      targetPos = new THREE.Vector3(25, 15, 46); targetLook = new THREE.Vector3(28, 1, 0);
+      // Lower, closer PES broadcast: figures fill the frame, the third-man sequence centre stage.
+      targetPos = new THREE.Vector3(22, 13, 38); targetLook = new THREE.Vector3(26, 1, -2);
     } else {
       // Side broadcast angle drifting with the ball's third, like a TV match camera.
       targetPos = new THREE.Vector3(ballW.x * 0.42 + 6, 25, 63);
@@ -264,10 +323,12 @@ export function createRenderer(canvas) {
     }
     // Ball, its rising shadow and the amber trail.
     const bw = toWorld(state.ball.x, state.ball.y, state.ball.z || 0);
-    ball.position.set(bw.x, Math.max(1.05, bw.y), bw.z);
+    ball.position.set(bw.x, Math.max(0.85, bw.y), bw.z);
     ball.rotation.z -= (state.ball.vx || 0) * dt * 0.02;
     ball.rotation.x += (state.ball.vy || 0) * dt * 0.02;
     ballHalo.position.copy(ball.position);
+    ballMarker.position.copy(ball.position);
+    ballMarker.scale.setScalar(Math.max(2.2, camera.position.distanceTo(ball.position) * 0.052));
     ballRing.position.set(bw.x, 0.05, bw.z);
     ballRing.scale.setScalar(1 + Math.sin(time * 5) * 0.08);
     ballShadow.position.set(bw.x, 0.03, bw.z);
@@ -288,6 +349,7 @@ export function createRenderer(canvas) {
     }
 
     syncLanes(state, time);
+    syncTactic(state);
     syncTags(state);
     syncRibbon(state);
     syncPress(state, time);

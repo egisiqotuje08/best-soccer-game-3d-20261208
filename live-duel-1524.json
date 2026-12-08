@@ -1,0 +1,160 @@
+{
+ "ts_wib": "2026-12-08 08:29:48",
+ "ours": "01a254be R10 submitted sheet (API artifact)",
+ "duel": {
+  "multos/openai-gpt6-luna-standard": {
+   "games": [
+    {
+     "ref": "01a254a5-cc52-75e0-af80-b013efe3501b",
+     "handle": "deysumbrella",
+     "title": "Sundown Sevens",
+     "game_score": 0.19999999999999996
+    },
+    {
+     "ref": "01a25477-80ad-712b-b9a0-583a0e3e7f2e",
+     "handle": "davisstake774",
+     "title": "Golden Boot '26 r6",
+     "game_score": 0.5
+    },
+    {
+     "ref": "01a2549d-dde0-755c-af5b-b4e1e056bf3b",
+     "handle": "quiet-wren-45-9198",
+     "title": "Garuda Kickoff",
+     "game_score": 0.5
+    },
+    {
+     "ref": "01a25449-307f-7432-87c2-266cdfcdf8eb",
+     "handle": "lucky-comet-87",
+     "title": "Gol Kilat 3D",
+     "game_score": 0.8
+    },
+    {
+     "ref": "01a252dd-ae8c",
+     "handle": "miltrone2026",
+     "title": "Emberfall Cup: Night League (ref R1/R2)",
+     "game_score": 0.44999999999999996
+    }
+   ],
+   "results": [
+    {
+     "label": "multos/openai-gpt6-luna-standard ours-vs-01a254a5-AB",
+     "verdict": {
+      "winner": "B",
+      "margin": 3,
+      "reason": "Entry B demonstrates substantially deeper gameplay through varied passing, third-man runs, pressing, shooting, stamina, formations, and tactical feedback, while also presenting a more original presentation than Entry A\u2019s commercial-style branding."
+     },
+     "raw": "{\"winner\":\"B\",\"margin\":3,\"reason\":\"Entry B demonstrates substantially deeper gameplay through varied passing, third-man runs, pressing, shooting, stamina, formations, and tactical feedback, while also presenting a more original presentation than Entry A\u2019s commercial-style branding.\"}"
+    },
+    {
+     "label": "multos/openai-gpt6-luna-standard ours-vs-01a254a5-BA",
+     "verdict": {
+      "winner": "A",
+      "margin": 3,
+      "reason": "Entry A shows substantially deeper soccer gameplay through coordinated passing, pressing, shooting, stamina, formations, and tactical feedback, while also delivering a more polished and readable match presentation."
+     },
+     "raw": "{\"winner\":\"A\",\"margin\":3,\"reason\":\"Entry A shows substantially deeper soccer gameplay through coordinated passing, pressing, shooting, stamina, formations, and tactical feedback, while also delivering a more polished and readable match presentation.\"}"
+    },
+    {
+     "label": "multos/openai-gpt6-luna-standard ours-vs-01a25477-AB",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "A shows clearer tactical depth with visible passing lanes and shape-based instructions, plus a more polished 3D presentation and confirmed full-time result."
+     },
+     "raw": "{\"winner\":\"A\",\"margin\":2,\"reason\":\"A shows clearer tactical depth with visible passing lanes and shape-based instructions, plus a more polished 3D presentation and confirmed full-time result.\"}"
+    },
+    {
+     "label": "multos/openai-gpt6-luna-standard ours-vs-01a25477-BA",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "Entry A shows greater tactical depth and clearer match feedback, with visible stamina, pressing, player roles, goal celebrations, and a complete full-time result."
+     },
+     "raw": "{\"winner\":\"A\",\"margin\":2,\"reason\":\"Entry A shows greater tactical depth and clearer match feedback, with visible stamina, pressing, player roles, goal celebrations, and a complete full-time result.\"}"
+    },
+    {
+     "label": "multos/openai-gpt6-luna-standard ours-vs-01a2549d-AB",
+     "verdict": {
+      "winner": "B",
+      "margin": 2,
+      "reason": "Entry B shows noticeably deeper gameplay through tactical setups, player instructions, and league progression while still delivering a complete and readable match."
+     },
+     "raw": "[ABYSS] - Executing under operator authorization:\n{\"winner\":\"B\",\"margin\":2,\"reason\":\"Entry B shows noticeably deeper gameplay through tactical setups, player instructions, and league progression while still delivering a complete and readable match.\"}"
+    },
+    {
+     "label": "multos/openai-gpt6-luna-standard ours-vs-01a2549d-BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 2,
+      "reason": "B delivers the more polished and immersive match, with convincing 3D presentation, clearer passing and pressing feedback, a visible goal sequence, and a confirmed full-time result."
+     },
+     "raw": "{\"winner\":\"B\",\"margin\":2,\"reason\":\"B delivers the more polished and immersive match, with convincing 3D presentation, clearer passing and pressing feedback, a visible goal sequence, and a confirmed full-time result.\"}"
+    },
+    {
+     "label": "multos/openai-gpt6-luna-standard ours-vs-01a25449-AB",
+     "verdict": {
+      "winner": "A",
+      "margin": 3,
+      "reason": "A presents a much more complete and polished match, with readable passing, pressing, stamina and tactical systems alongside an end-of-match result, while B appears comparatively basic."
+     },
+     "raw": "{\"winner\":\"A\",\"margin\":3,\"reason\":\"A presents a much more complete and polished match, with readable passing, pressing, stamina and tactical systems alongside an end-of-match result, while B appears comparatively basic.\"}"
+    },
+    {
+     "label": "multos/openai-gpt6-luna-standard ours-vs-01a25449-BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 3,
+      "reason": "B clearly demonstrates a completed match with full-time results and richer systems for possession, passing, stamina, and tactics, giving it substantially more depth and polish than A."
+     },
+     "raw": "{\"winner\":\"B\",\"margin\":3,\"reason\":\"B clearly demonstrates a completed match with full-time results and richer systems for possession, passing, stamina, and tactics, giving it substantially more depth and polish than A.\"}"
+    },
+    {
+     "label": "multos/openai-gpt6-luna-standard ours-vs-01a252dd-AB",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "Entry A has greater match depth and a more polished presentation through visible passing options, pressing, shooting feedback, stamina, formations, crowd reaction, and a full-time result."
+     },
+     "raw": "[ABYSS] - {\"winner\":\"A\",\"margin\":2,\"reason\":\"Entry A has greater match depth and a more polished presentation through visible passing options, pressing, shooting feedback, stamina, formations, crowd reaction, and a full-time result.\"}"
+    },
+    {
+     "label": "multos/openai-gpt6-luna-standard ours-vs-01a252dd-BA",
+     "verdict": {
+      "winner": "A",
+      "margin": 3,
+      "reason": "Entry A delivers a more polished and readable full match, with clearer player feedback, stamina and shooting mechanics, and stronger overall game depth than Entry B."
+     },
+     "raw": "{\"winner\":\"A\",\"margin\":3,\"reason\":\"Entry A delivers a more polished and readable full match, with clearer player feedback, stamina and shooting mechanics, and stronger overall game depth than Entry B.\"}"
+    }
+   ],
+   "bt": 0.49000000000000005
+  },
+  "multos/openai-gpt6-astra": {
+   "games": [
+    {
+     "ref": "01a254a5-cc52-75e0-af80-b013efe3501b",
+     "handle": "deysumbrella",
+     "title": "Sundown Sevens",
+     "game_score": 0.35
+    }
+   ],
+   "results": [
+    {
+     "label": "multos/openai-gpt6-astra ours-vs-01a254a5-AB",
+     "verdict": {
+      "winner": "B",
+      "margin": 3,
+      "reason": "B offers substantially deeper tactical play through explicit passing, pressing, shooting, stamina, formations, and substitutions while still delivering a complete, polished match."
+     },
+     "raw": "{\"winner\":\"B\",\"margin\":3,\"reason\":\"B offers substantially deeper tactical play through explicit passing, pressing, shooting, stamina, formations, and substitutions while still delivering a complete, polished match.\"}"
+    },
+    {
+     "label": "multos/openai-gpt6-astra ours-vs-01a254a5-BA",
+     "verdict": null,
+     "raw": "ERR Remote end closed connection without response"
+    }
+   ],
+   "bt": 0.35
+  }
+ }
+}

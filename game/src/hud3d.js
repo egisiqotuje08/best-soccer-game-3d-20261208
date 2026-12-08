@@ -14,24 +14,21 @@ function text(ctx, str, x, y, size, color = '#f4fbff', align = 'left', weight = 
 }
 
 export function drawScorebug(ctx, state) {
-  // Compact TV scorebug: one tight block, no oversized panels.
-  const x = 20, y = 16, w = 430;
-  panel(ctx, x, y, w, 62);
-  ctx.fillStyle = '#ff5147'; ctx.beginPath(); ctx.arc(x + 16, y + 20, 5, 0, Math.PI * 2); ctx.fill();
-  text(ctx, 'LIVE', x + 28, y + 20, 14, '#ffb3ab');
-  text(ctx, matchClockText(state), x + w - 12, y + 20, 17, '#ffd166', 'right', '900');
-  text(ctx, `${TEAM_HOME.short} ${state.score.LAN} — ${state.score.PRE} ${state.oppShort || TEAM_AWAY.short}`, x + 14, y + 44, 24, '#ffffff', 'left', '900');
-  text(ctx, CUP_ROUNDS[state.cupRound || 0].name.toUpperCase(), x + 150, y + 20, 13, '#9fd8ff');
-  const possTotal = Math.max(1, state.stats.LAN.possession + state.stats.PRE.possession);
-  const poss = Math.round((state.stats.LAN.possession / possTotal) * 100);
-  text(ctx, `xG ${state.stats.LAN.xg.toFixed(2)}–${state.stats.PRE.xg.toFixed(2)}`, x + w - 12, y + 44, 13, '#ffd166', 'right');
+  // Slim two-line TV scorebug — minimal top overlay so the 3D figures own the frame.
+  const x = 16, y = 12, w = 372;
+  panel(ctx, x, y, w, 48);
+  ctx.fillStyle = '#ff5147'; ctx.beginPath(); ctx.arc(x + 14, y + 15, 4.5, 0, Math.PI * 2); ctx.fill();
+  text(ctx, 'LIVE', x + 24, y + 15, 12, '#ffb3ab');
+  text(ctx, matchClockText(state), x + w - 10, y + 15, 15, '#ffd166', 'right', '900');
+  text(ctx, `${TEAM_HOME.short} ${state.score.LAN} — ${state.score.PRE} ${state.oppShort || TEAM_AWAY.short}`, x + 12, y + 35, 21, '#ffffff', 'left', '900');
+  text(ctx, `xG ${state.stats.LAN.xg.toFixed(2)}–${state.stats.PRE.xg.toFixed(2)}`, x + w - 10, y + 35, 12, '#ffd166', 'right');
   // Stamina of the controlled player as one slim bar on the scorebug's lower edge.
   const active = findPlayer(state, state.activeId);
   if (active && state.phase === 'play') {
-    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x, y + 66, w, 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x, y + 52, w, 4);
     ctx.fillStyle = active.stamina > 45 ? '#3dff8e' : active.stamina > 22 ? '#ffd166' : '#ff5147';
-    ctx.fillRect(x, y + 66, w * clamp(active.stamina / 100, 0, 1), 4);
-    if (state.combo.count >= 2) text(ctx, `LANE COMBO x${state.combo.count}`, x + w - 8, y + 76, 12, '#ffd166', 'right', '900');
+    ctx.fillRect(x, y + 52, w * clamp(active.stamina / 100, 0, 1), 4);
+    if (state.combo.count >= 2) text(ctx, `LANE COMBO x${state.combo.count}`, x + w - 8, y + 64, 12, '#ffd166', 'right', '900');
   }
 }
 
@@ -44,13 +41,14 @@ export function drawBanner(ctx, state) {
     ctx.restore();
   }
   if (state.banner) {
-    const w = 620, x = 640 - w / 2, y = 268;
-    panel(ctx, x, y, w, 108, 'rgba(4,14,24,0.9)');
+    // Compact goal banner high in frame so the scorer stays visible beneath it.
+    const w = 460, x = 640 - w / 2, y = 120;
+    panel(ctx, x, y, w, 76, 'rgba(4,14,24,0.88)');
     const grad = ctx.createLinearGradient(x, y, x + w, y);
     grad.addColorStop(0, '#12c9b8'); grad.addColorStop(0.5, '#ffd166'); grad.addColorStop(1, '#ff6a4d');
-    ctx.strokeStyle = grad; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, w - 3, 105);
-    text(ctx, state.banner.text, 640, y + 40, 44, '#ffffff', 'center', '900');
-    text(ctx, state.banner.sub || '', 640, y + 78, 19, '#ffd166', 'center');
+    ctx.strokeStyle = grad; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, w - 3, 73);
+    text(ctx, state.banner.text, 640, y + 28, 34, '#ffffff', 'center', '900');
+    text(ctx, state.banner.sub || '', 640, y + 56, 16, '#ffd166', 'center');
   }
   if (state.paused) text(ctx, 'PAUSED — P to resume', 640, 150, 30, '#ffffff', 'center', '900');
   if (state.phase === 'halftime') text(ctx, 'HALF TIME', 640, 150, 36, '#ffffff', 'center', '900');
@@ -100,6 +98,62 @@ export function drawFullTime(ctx, state) {
   text(ctx, won && (state.cupRound || 0) < 2 ? 'ENTER — NEXT CUP ROUND · R — REMATCH' : 'ENTER / R — PLAY AGAIN', 640, y + 400, 21, '#ffffff', 'center', '900');
 }
 
+export function drawRadar(ctx, state) {
+  // Mini radar: every player + ball on a scaled pitch — tactical shape readable at a glance.
+  const w = 196, h = 128, x = 1280 - w - 16, y = 720 - h - 16;
+  panel(ctx, x, y, w, h, 'rgba(3,16,12,0.88)');
+  const px = x + 8, py = y + 20, pw = w - 16, ph = h - 28;
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
+  ctx.strokeRect(px, py, pw, ph);
+  ctx.beginPath(); ctx.moveTo(px + pw / 2, py); ctx.lineTo(px + pw / 2, py + ph); ctx.stroke();
+  ctx.beginPath(); ctx.arc(px + pw / 2, py + ph / 2, 14, 0, Math.PI * 2); ctx.stroke();
+  text(ctx, 'RADAR', x + 10, y + 10, 11, '#7df9e8', 'left', '900');
+  const mapX = (vx) => px + ((vx - PITCH.x) / PITCH.width) * pw;
+  const mapY = (vy) => py + ((vy - PITCH.y) / PITCH.height) * ph;
+  for (const p of state.players) {
+    if (p.sentOff) continue;
+    ctx.fillStyle = p.team === 'LAN' ? '#2fe8cf' : '#ff6a4d';
+    ctx.beginPath(); ctx.arc(mapX(p.x), mapY(p.y), p.id === state.activeId ? 3.4 : 2.4, 0, Math.PI * 2); ctx.fill();
+    if (p.id === state.activeId) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(mapX(p.x), mapY(p.y), 5.4, 0, Math.PI * 2); ctx.stroke(); }
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(mapX(state.ball.x), mapY(state.ball.y), 2.6, 0, Math.PI * 2); ctx.fill();
+}
+
+export function drawPlayerChip(ctx, state) {
+  // Selected-player chip: number, stamina and shot threat (live xG of the last chance).
+  const p = findPlayer(state, state.activeId);
+  if (!p || state.phase !== 'play') return;
+  const x = 16, y = 720 - 86, w = 252, h = 70;
+  panel(ctx, x, y, w, h);
+  text(ctx, `#${p.number} ${p.role}`, x + 12, y + 18, 19, '#ffffff', 'left', '900');
+  const xg = state.lastXg ? state.lastXg.value : 0;
+  text(ctx, `SHOT xG ${xg.toFixed(2)}`, x + w - 12, y + 18, 15, '#ffd166', 'right', '900');
+  text(ctx, 'STAMINA', x + 12, y + 42, 11, '#9fb8cc');
+  text(ctx, `${Math.round(p.stamina)}`, x + w - 12, y + 42, 13, '#ffffff', 'right', '900');
+  ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x + 12, y + 52, w - 24, 7);
+  ctx.fillStyle = p.stamina > 45 ? '#3dff8e' : p.stamina > 22 ? '#ffd166' : '#ff5147';
+  ctx.fillRect(x + 12, y + 52, (w - 24) * clamp(p.stamina / 100, 0, 1), 7);
+}
+
+export function drawReplayStrip(ctx, state) {
+  // Broadcast replay strip on the goal frame: the move's beats as labeled frames.
+  if (state.phase !== 'goal' || !state.replay) return;
+  const frames = state.replay.frames || [];
+  const w = 560, x = 640 - w / 2, y = 640;
+  panel(ctx, x, y, w, 58, 'rgba(4,14,24,0.92)');
+  ctx.fillStyle = '#ff5147'; ctx.beginPath(); ctx.arc(x + 18, y + 20, 5, 0, Math.PI * 2); ctx.fill();
+  text(ctx, `REPLAY ${state.replay.minute}'`, x + 30, y + 20, 15, '#ffffff', 'left', '900');
+  text(ctx, `${state.replay.scorer} · xG ${Number(state.replay.xg).toFixed(2)}`, x + w - 14, y + 20, 14, '#ffd166', 'right', '900');
+  const fw = (w - 28) / Math.max(1, frames.length);
+  frames.forEach((f, i) => {
+    const fx = x + 14 + i * fw;
+    ctx.fillStyle = i === frames.length - 1 ? 'rgba(255,209,102,0.3)' : 'rgba(47,232,207,0.16)';
+    ctx.fillRect(fx, y + 34, fw - 6, 16);
+    text(ctx, f, fx + (fw - 6) / 2, y + 42, 11, '#ffffff', 'center', '900');
+  });
+}
+
 export function drawHud(ctx, state) {
   ctx.clearRect(0, 0, 1280, 720);
   const vg = ctx.createRadialGradient(640, 360, 420, 640, 360, 820);
@@ -109,5 +163,7 @@ export function drawHud(ctx, state) {
   if (state.phase === 'fulltime') { drawFullTime(ctx, state); return; }
   drawScorebug(ctx, state);
   drawBanner(ctx, state);
-
+  drawRadar(ctx, state);
+  drawPlayerChip(ctx, state);
+  drawReplayStrip(ctx, state);
 }

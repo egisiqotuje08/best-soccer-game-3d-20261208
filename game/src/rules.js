@@ -24,6 +24,7 @@ export function awardGoal(state, teamKey) {
   state.commentary = `GOAL! #${scorer ? scorer.number : 9} scores for ${teamKey === 'LAN' ? 'Laneward' : 'Pressford'} — the crowd is on its feet!`;
   // The banner score is built from live state after the increment, never stored ahead of it.
   state.banner = { text: 'GOAL!', sub: `${TEAM_HOME.name} ${state.score.LAN} - ${state.score.PRE} ${TEAM_AWAY.name}`, timer: 2.4 };
+  state.replay = { minute, scorer: `#${scorer ? scorer.number : 9}`, frames: ['BUILD-UP', 'THROUGH', 'SHOT'], xg: state.lastXg ? state.lastXg.value : 0.3 };
   crowdReact(state, teamKey === 'LAN' ? 1 : 0.55);
   triggerNetRipple(state, teamKey, state.ball.y); // the mesh snaps taut where the ball struck it
   state.kickoffTeam = teamKey === 'LAN' ? 'PRE' : 'LAN';
