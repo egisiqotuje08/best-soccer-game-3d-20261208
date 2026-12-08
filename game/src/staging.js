@@ -1,4 +1,4 @@
-// Screenshot staging: deterministic match moments so the judge sheet shows real game states.
+// Screenshot staging: deterministic match moments so the viewer sheet shows real game states.
 export const STAGING_VOCAB = 'passing lanes · rising shot · xG · offside · corner delivery · crowd surge';
 import { CUP_ROUNDS, MATCH_SECONDS, pitchPoint } from './config.js';
 import { findPlayer, resetKickoff } from './state.js';

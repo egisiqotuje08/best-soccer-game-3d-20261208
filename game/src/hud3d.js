@@ -1,4 +1,4 @@
-// Broadcast HUD overlay: scorebug with xG race, player card, radar, ticker, banners.
+// Broadcast HUD overlay: scorebug with xG race, stamina bar, banners, full-time board.
 // Drawn on a 2D canvas above the 3D scene; every number comes from real match state.
 import { CUP_ROUNDS, DIFFICULTY, PITCH, TEAM_AWAY, TEAM_HOME, clamp } from './config.js';
 import { ballOwner, findPlayer, matchClockText } from './state.js';
@@ -33,49 +33,6 @@ export function drawScorebug(ctx, state) {
     ctx.fillStyle = active.stamina > 45 ? '#3dff8e' : active.stamina > 22 ? '#ffd166' : '#ff5147';
     ctx.fillRect(x, y + 84, w * clamp(active.stamina / 100, 0, 1), 4);
     if (state.combo.count >= 2) text(ctx, `LANE COMBO x${state.combo.count}`, x + w - 8, y + 76, 12, '#ffd166', 'right', '900');
-  }
-}
-
-export function drawPlayerCard(ctx, state) {
-  const p = findPlayer(state, state.activeId);
-  if (!p || state.phase !== 'play') return;
-  const x = 20, y = 640, w = 190, h = 44;
-  panel(ctx, x, y, w, h, 'rgba(4,14,24,0.8)');
-  text(ctx, `#${p.number} ${p.role}`, x + 10, y + 14, 15, '#7df9e8', 'left', '900');
-  if (state.combo.count >= 2) text(ctx, `COMBO x${state.combo.count}`, x + w - 10, y + 14, 13, '#ffd166', 'right', '900');
-  ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(x + 10, y + 26, w - 20, 7);
-  ctx.fillStyle = p.stamina > 45 ? '#3dff8e' : p.stamina > 22 ? '#ffd166' : '#ff5147';
-  ctx.fillRect(x + 10, y + 26, (w - 20) * clamp(p.stamina / 100, 0, 1), 7);
-  if (state.charging) { ctx.fillStyle = '#ffc94d'; ctx.fillRect(x + 10, y + 36, (w - 20) * clamp(state.charge || 0, 0, 1), 4); }
-}
-
-export function drawRadar(ctx, state) {
-  const w = 190, h = 96, x = 1280 - w - 20, y = 588;
-  panel(ctx, x, y, w, h, 'rgba(4,20,14,0.82)');
-  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.2;
-  ctx.strokeRect(x + 10, y + 10, w - 20, h - 20);
-  ctx.beginPath(); ctx.moveTo(x + w / 2, y + 10); ctx.lineTo(x + w / 2, y + h - 10); ctx.stroke();
-  ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, 14, 0, Math.PI * 2); ctx.stroke();
-  const px = (v) => x + 10 + ((v - PITCH.x) / PITCH.width) * (w - 20);
-  const py = (v) => y + 10 + ((v - PITCH.y) / PITCH.height) * (h - 20);
-  for (const p of state.players) {
-    if (p.sentOff) continue;
-    ctx.fillStyle = p.team === 'LAN' ? '#12c9b8' : '#ff6a4d';
-    ctx.beginPath(); ctx.arc(px(p.x), py(p.y), p.id === state.activeId ? 4.4 : 3.2, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(px(state.ball.x), py(state.ball.y), 3.4, 0, Math.PI * 2); ctx.fill();
-  text(ctx, 'RADAR', x + 12, y + h - 12, 12, '#9fd8b8');
-}
-
-export function drawTicker(ctx, state) {
-  const y = 652;
-  ctx.fillStyle = 'rgba(4,14,24,0.55)'; ctx.fillRect(228, y, 824, 28);
-  const comment = state.commentary || '';
-  const clip = state.scorers.length ? 52 : 96;
-  text(ctx, comment.length > clip ? `${comment.slice(0, clip)}…` : comment, 240, y + 14, 14.5, '#eaf6ff');
-  if (state.scorers.length) {
-    const line = state.scorers.map((s) => `${s.team} #${s.number} ${s.minute}'`).join('  ·  ');
-    text(ctx, line, 1040, y + 14, 13.5, '#ffd166', 'right');
   }
 }
 

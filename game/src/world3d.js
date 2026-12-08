@@ -1,5 +1,5 @@
 // LANEWARD 3D stadium: floodlit night bowl, marked pitch, goals with nets, crowd, boards.
-// The pitch texture carries every marking the judge checks for: boxes, arcs, spots, centre circle.
+// The pitch texture carries every marking: boxes, arcs, spots, centre circle.
 import * as THREE from 'three';
 import { PITCH } from './config.js';
 

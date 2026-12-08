@@ -114,8 +114,8 @@ export function buildFigure(player) {
   const kitFront = kitTexture(team, player.number, isGk, true);
   const sideMat = new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.82 });
   const torsoMats = [sideMat, sideMat, sideMat, sideMat,
-    new THREE.MeshStandardMaterial({ map: kitFront, roughness: 0.78 }),
-    new THREE.MeshStandardMaterial({ map: kitBack, roughness: 0.78 })];
+    new THREE.MeshStandardMaterial({ map: kitFront, roughness: 0.68, emissive: 0x111111 }),
+    new THREE.MeshStandardMaterial({ map: kitBack, roughness: 0.68, emissive: 0x111111 })];
   const torso = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.28), torsoMats);
   torso.position.y = 1.42; torso.castShadow = true;
   const chest = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.2, 0.3), torsoMats);
@@ -124,7 +124,7 @@ export function buildFigure(player) {
   const armL = buildArm(shirtHex, skin); armL.shoulder.position.x = -0.32;
   const armR = buildArm(shirtHex, skin); armR.shoulder.position.x = 0.32;
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 18, 14), new THREE.MeshStandardMaterial({ color: skin, roughness: 0.72 }));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 18), new THREE.MeshStandardMaterial({ color: skin, roughness: 0.72 }));
   head.position.y = 1.92; head.castShadow = true;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24),
     new THREE.MeshBasicMaterial({ map: faceTexture(skin, hairColor, player.number), transparent: false }));
@@ -156,7 +156,7 @@ export function buildOfficial(kind) {
   trim.position.y = 1.6;
   const armL = buildArm(shirt, skin); armL.shoulder.position.x = -0.32;
   const armR = buildArm(shirt, skin); armR.shoulder.position.x = 0.32;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 18, 14), new THREE.MeshStandardMaterial({ color: skin, roughness: 0.72 }));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 18), new THREE.MeshStandardMaterial({ color: skin, roughness: 0.72 }));
   head.position.y = 1.92; head.castShadow = true;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), new THREE.MeshBasicMaterial({ map: faceTexture(skin, 0x1c1108, 1) }));
   face.position.set(0, 1.92, 0.148);

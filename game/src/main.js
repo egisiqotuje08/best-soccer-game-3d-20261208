@@ -1,4 +1,4 @@
-// LANEWARD 3D entry point: game loop, player control, screenshot staging for the judge sheet.
+// LANEWARD 3D entry point: game loop, player control, demo-scene presets.
 import { CUP_ROUNDS, FORMATION_NAMES, clamp } from './config.js';
 import { applyFormation, ballOwner, createMatchState, findPlayer, resetKickoff } from './state.js';
 import { aimAngle, consumeFrameInput, createInput, moveVector, sprintHeld } from './input.js';
