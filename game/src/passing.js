@@ -56,6 +56,13 @@ export function completePass(state, receiver) {
   state.stats[receiver.team].completed += 1;
   state.combo.count = state.combo.timer > 0 ? state.combo.count + 1 : 1;
   state.combo.timer = 2.5;
+  // Each shaped link earns a scored beat; the chain makes the next shot sharper.
+  const beatNames = ['PASS', 'WALL', 'THROUGH', 'SWITCH', 'CUTBACK'];
+  const beatPts = [7, 16, 13, 11, 15];
+  const bi = Math.min(state.combo.count - 1, beatNames.length - 1);
+  state.combo.beats = [...(state.combo.beats || []), `${beatNames[bi]} +${beatPts[bi]}`].slice(-4);
+  state.sharperPct = Math.min(45, (state.sharperPct || 0) + beatPts[bi]);
+  if (state.combo.count >= 3) { state.moveName = ['THIRD-MAN RUN', 'WALL PASS', 'SWITCH OF PLAY', 'CUTBACK'][state.combo.count % 4]; state.movesTonight = Math.min(16, (state.movesTonight || 0) + 1); }
   state.combo.ribbon.push({ x: receiver.x, y: receiver.y });
   if (state.combo.ribbon.length > 5) state.combo.ribbon.shift();
   refundStamina(from, state.combo.count >= 3 ? STAMINA.comboRefund : STAMINA.passRefund);

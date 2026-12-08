@@ -16,7 +16,10 @@ export function computeShotXg(shooter) {
 export function shootBall(state, shooter, aim, charge) {
   const power = clamp(charge, 0.15, 1);
   const staminaFactor = 0.7 + 0.3 * (shooter.stamina / 100);
-  const speed = BALL.shotSpeed * power * staminaFactor;
+  // A shaped move makes the shot sharper: the chain's beats add pace and chance quality.
+  const sharper = shooter.team === 'LAN' ? 1 + (state.sharperPct || 0) / 100 : 1;
+  const ratingFactor = 0.82 + (shooter.ratings ? shooter.ratings.shot : 70) / 400;
+  const speed = BALL.shotSpeed * power * staminaFactor * sharper * ratingFactor;
   state.ball.ownerId = null; shooter.hasBall = false;
   state.ball.vx = Math.cos(aim) * speed; state.ball.vy = Math.sin(aim) * speed;
   state.ball.vz = 260 + 420 * power; state.ball.z = Math.max(state.ball.z, 3);
@@ -29,7 +32,9 @@ export function shootBall(state, shooter, aim, charge) {
   // Shot telemetry for the broadcast readout: pace and peak height of the rising ball.
   const peakPx = (state.ball.vz * state.ball.vz) / (2 * BALL.gravity);
   state.lastShot = { speedKmh: Math.round(speed * 0.145), heightM: Math.max(0.2, peakPx / 26), xg };
-  state.commentary = `#${shooter.number} lets fly for ${shooter.team === 'LAN' ? 'Laneward' : 'Pressford'} — xG ${xg.toFixed(2)}, rising toward the corner!`;
+  state.commentary = `${shooter.name} lets fly for ${shooter.team === 'LAN' ? 'Laneward' : 'Pressford'} — xG ${xg.toFixed(2)}, rising toward the corner!`;
+  state.shotPowerPct = Math.round(power * 100 * sharper);
+  if (shooter.team === 'LAN') state.sharperPct = 0;
   return true;
 }
 export function integrateBall(state, dt) {

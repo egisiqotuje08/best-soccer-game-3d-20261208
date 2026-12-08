@@ -1,12 +1,12 @@
 // LANEWARD 3D entry point: game loop, player control, demo-scene presets.
-import { CUP_ROUNDS, FORMATION_NAMES, clamp } from './config.js';
+import { CUP_ROUNDS, FORMATION_NAMES, PRESS_BLOCKS, TEAM_TALKS, clamp } from './config.js';
 import { applyFormation, ballOwner, createMatchState, findPlayer, resetKickoff } from './state.js';
 import { aimAngle, consumeFrameInput, createInput, moveVector, sprintHeld } from './input.js';
 import { movePlayer, separatePlayers, updateReferee } from './players.js';
 import { passBall, throughPass } from './passing.js';
 import { ballOutOfPlay, integrateBall, shootBall } from './ball.js';
 import { runTeamAI } from './ai.js';
-import { advanceMatchClock, awardGoal, checkGoal, restartAfterOut, resumeAfterBreak } from './rules.js';
+import { advanceMatchClock, awardGoal, checkGoal, restartAfterOut, resumeAfterBreak, takePenalty } from './rules.js';
 import { stepSetPiece } from './setpieces.js';
 import { updateEffects } from './effects.js';
 import { stageShot } from './staging.js';
@@ -58,7 +58,7 @@ function step(dt) {
   if (input.pressed.has('p') && state.phase === 'play') state.paused = !state.paused;
   if (input.pressed.has('r') || (state.phase === 'fulltime' && input.pressed.has('enter'))) {
     const form = state.formation, wx = state.weather;
-    const won = state.phase === 'fulltime' && state.score.LAN > state.score.PRE;
+    const won = state.phase === 'fulltime' && (state.score.LAN > state.score.PRE || state.shootoutWinner === 'LAN');
     const advance = won && (state.cupRound || 0) < 2 && input.pressed.has('enter') && !input.pressed.has('r');
     const nextRound = advance ? (state.cupRound || 0) + 1 : 0;
     const diff = advance ? Math.min(3, state.difficulty + 1) : state.difficulty;
@@ -68,7 +68,7 @@ function step(dt) {
     if (advance) { resetKickoff(state, 'LAN'); } else { state.phase = 'menu'; }
     playWhistle(audio);
   }
-  for (const d of ['1', '2', '3']) if (input.pressed.has(d)) state.difficulty = Number(d);
+  if (state.phase === 'menu') for (const d of ['1', '2', '3']) if (input.pressed.has(d)) state.difficulty = Number(d);
   if (input.pressed.has('t')) {
     state.weather = state.weather === 'rain' ? 'clear' : 'rain';
     state.commentary = state.weather === 'rain' ? 'Rain sweeping across Laneward Park — the ball will hold up on the wet turf.' : 'The rain eases over Laneward Park.';
@@ -76,6 +76,34 @@ function step(dt) {
   if (input.pressed.has('f') && (state.phase === 'menu' || state.phase === 'fulltime')) {
     const next = FORMATION_NAMES[(FORMATION_NAMES.indexOf(state.formation) + 1) % FORMATION_NAMES.length];
     applyFormation(state, next);
+  }
+  // B cycles the press block: low block saves legs, high press hunts the ball.
+  if (input.pressed.has('b') && state.phase === 'play') {
+    state.pressIndex = ((state.pressIndex ?? 2) + 1) % PRESS_BLOCKS.length;
+    state.pressBlock = PRESS_BLOCKS[state.pressIndex].key;
+    state.commentary = `Laneward drop into a ${state.pressBlock.toLowerCase()} — ${PRESS_BLOCKS[state.pressIndex].beat.toLowerCase()}.`;
+  }
+  // Half-time: pick the team talk (1/2/3), then the second half begins.
+  if (state.phase === 'halftime') {
+    for (const talk of TEAM_TALKS) {
+      if (input.pressed.has(talk.key)) {
+        state.teamTalk = talk.name;
+        if (talk.name === 'SAVE THE LEGS') for (const p of state.players) if (p.team === 'LAN') p.stamina = Math.min(100, p.stamina + 20);
+        state.commentary = `Half-time talk: ${talk.name.toLowerCase()} — ${talk.effect}.`;
+        resumeAfterBreak(state); playWhistle(audio);
+      }
+    }
+    if (state.phase === 'halftime' && input.pressed.has('enter')) { resumeAfterBreak(state); playWhistle(audio); }
+  }
+  // Penalty shootout: click (or Space) to take Laneward's kick, aimed by the mouse.
+  if (state.phase === 'shootout' && state.shootout && !state.shootout.done) {
+    const so = state.shootout;
+    so.timer -= dt;
+    if (so.turn === 'LAN') {
+      const aimX = clamp((input.mouseX ?? 640) / 1280, 0.05, 0.95);
+      so.aim = aimX;
+      if (input.clicked || input.pressed.has(' ')) { takePenalty(state, aimX); playKick(audio, 0.7); so.timer = 1.4; }
+    } else if (so.timer <= 0) { takePenalty(state, 0.15 + Math.random() * 0.7); so.timer = 1.4; }
   }
   if (state.phase === 'menu') {
     if (input.pressed.has('enter') || input.clicked) { unlockAudio(audio); resetKickoff(state, 'LAN'); state.commentary = `Laneward kick off in a ${state.formation} — shape the move, mind the offside line.`; playWhistle(audio); }

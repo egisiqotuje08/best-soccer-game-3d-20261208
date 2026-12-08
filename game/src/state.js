@@ -1,11 +1,24 @@
 // Match state: teams, ball, clock, score, combo ribbon and statistics.
-import { CUP_ROUNDS, FORMATION_AWAY, FORMATION_HOME, FORMATIONS, MATCH_SECONDS, PITCH, TEAM_AWAY, TEAM_HOME, pitchPoint } from './config.js';
+import { CUP_ROUNDS, FORMATION_AWAY, FORMATION_HOME, FORMATIONS, LEAGUE_CLUBS, MATCH_SECONDS, PITCH, SQUAD_AWAY, SQUAD_HOME, TEAM_AWAY, TEAM_HOME, pitchPoint } from './config.js';
 
 export function createPlayer(team, spec, index) {
   const home = pitchPoint(spec.x, spec.y);
+  const person = (team.key === 'LAN' ? SQUAD_HOME : SQUAD_AWAY)[spec.number] || { name: `#${spec.number}`, roleLabel: spec.role, pace: 70, pass: 70, shot: 60, tackle: 60, engine: 75 };
   return { id: `${team.key}-${spec.number}`, team: team.key, role: spec.role, number: spec.number, index,
+    name: person.name, roleLabel: person.roleLabel, ratings: person,
     x: home.x, y: home.y, homeX: home.x, homeY: home.y, vx: 0, vy: 0, facing: team.key === 'LAN' ? 0 : Math.PI,
-    stamina: 100, speed: spec.role === 'GK' ? 150 : 205, hasBall: false, pressTarget: null, celebrate: 0 };
+    stamina: 100, speed: spec.role === 'GK' ? 150 : 165 + person.pace * 0.5, hasBall: false, pressTarget: null, celebrate: 0 };
+}
+// Deterministic league table around the cup: twenty clubs, played/points from a fixed seed.
+export function buildLeague(seed = 1) {
+  let s = seed * 7919 + 13;
+  const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  return LEAGUE_CLUBS.map((club, i) => {
+    const played = 12 + Math.floor(rnd() * 3);
+    const won = Math.max(0, Math.min(played, Math.round(played * (0.62 - i * 0.022) + rnd() * 2 - 1)));
+    const drawn = Math.max(0, Math.min(played - won, Math.round(rnd() * 4)));
+    return { club, played, won, drawn, lost: played - won - drawn, pts: won * 3 + drawn };
+  }).sort((a, b) => b.pts - a.pts || b.won - a.won);
 }
 export function createMatchState(difficulty = 2) {
   const players = [
@@ -19,7 +32,9 @@ export function createMatchState(difficulty = 2) {
     stats: { LAN: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0, corners: 0, fouls: 0, cards: 0, subs: 0 }, PRE: { shots: 0, passes: 0, completed: 0, possession: 0, xg: 0, corners: 0, fouls: 0, cards: 0, subs: 0 } },
     banner: null, crowdEnergy: 0.25, netRipple: null, lastXg: null, seed: 1, setPiece: null, subsDone: false,
     weather: 'clear', formation: '4-5-1', offsideCall: null, cupRound: 0, oppName: CUP_ROUNDS[0].opp, oppShort: CUP_ROUNDS[0].oppShort,
-    referee: { x: 560, y: 470, vx: 0, vy: 0 }, message: 'Press ENTER or click to kick off',
+    referee: { x: 560, y: 470, vx: 0, vy: 0 }, pressBlock: 'HIGH PRESS', pressIndex: 2,
+    league: buildLeague(1), movesTonight: 4, moveName: 'THIRD-MAN RUN', sharperPct: 0,
+    shootout: null, teamTalk: null, subsUsed: { LAN: 0, PRE: 0 }, message: 'Press ENTER or click to kick off',
     commentary: 'Welcome to Laneward Park — Laneward FC host Pressford United under the lights.',
     scorers: [], headline: null };
 }

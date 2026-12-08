@@ -40,6 +40,58 @@ export const FORMATIONS = {
   '3-5-2': { blurb: 'wingbacks own the flanks', slots: { 1: [0.035, 0.50], 2: [0.17, 0.22], 4: [0.15, 0.50], 5: [0.17, 0.78], 3: [0.34, 0.08], 7: [0.34, 0.92], 6: [0.38, 0.50], 8: [0.46, 0.30], 10: [0.46, 0.70], 11: [0.58, 0.38], 9: [0.58, 0.62] } },
 };
 export const FORMATION_NAMES = Object.keys(FORMATIONS);
+// Named squads: every shirt number is a person with a role and five ratings that drive play.
+export const SQUAD_HOME = {
+  1: { name: 'HALLORAN', roleLabel: 'GOALKEEPER', pace: 52, pass: 74, shot: 20, tackle: 40, engine: 70 },
+  2: { name: 'BRAMWELL', roleLabel: 'FULL-BACK', pace: 84, pass: 72, shot: 48, tackle: 78, engine: 86 },
+  3: { name: 'SORREL', roleLabel: 'FULL-BACK', pace: 81, pass: 75, shot: 52, tackle: 76, engine: 83 },
+  4: { name: 'KESTREL', roleLabel: 'CENTRE-BACK', pace: 68, pass: 70, shot: 44, tackle: 88, engine: 79 },
+  5: { name: 'MARLOWE', roleLabel: 'CENTRE-BACK', pace: 66, pass: 73, shot: 47, tackle: 86, engine: 81 },
+  6: { name: 'DRAY', roleLabel: 'DEEP PLAYMAKER', pace: 74, pass: 91, shot: 63, tackle: 72, engine: 88 },
+  7: { name: 'OKAFOR', roleLabel: 'WINGER', pace: 93, pass: 84, shot: 79, tackle: 55, engine: 82 },
+  8: { name: 'LINDQVIST', roleLabel: 'MIDFIELDER', pace: 79, pass: 87, shot: 71, tackle: 69, engine: 90 },
+  9: { name: 'VARGA', roleLabel: 'STRIKER', pace: 88, pass: 76, shot: 92, tackle: 48, engine: 84 },
+  10: { name: 'FENNICK', roleLabel: 'PLAYMAKER', pace: 82, pass: 90, shot: 77, tackle: 58, engine: 80 },
+  11: { name: 'OSEI', roleLabel: 'WINGER', pace: 91, pass: 81, shot: 74, tackle: 52, engine: 85 },
+};
+export const SQUAD_AWAY = {
+  1: { name: 'PRYCE', roleLabel: 'GOALKEEPER', pace: 50, pass: 68, shot: 18, tackle: 38, engine: 66 },
+  2: { name: 'HOBSON', roleLabel: 'FULL-BACK', pace: 80, pass: 69, shot: 45, tackle: 79, engine: 82 },
+  3: { name: 'TALLIS', roleLabel: 'FULL-BACK', pace: 78, pass: 71, shot: 50, tackle: 77, engine: 80 },
+  4: { name: 'ROOK', roleLabel: 'CENTRE-BACK', pace: 64, pass: 66, shot: 41, tackle: 87, engine: 76 },
+  5: { name: 'BRADDOCK', roleLabel: 'CENTRE-BACK', pace: 63, pass: 68, shot: 43, tackle: 85, engine: 78 },
+  6: { name: 'MOSS', roleLabel: 'ANCHOR', pace: 70, pass: 79, shot: 55, tackle: 82, engine: 84 },
+  7: { name: 'QUILL', roleLabel: 'WINGER', pace: 89, pass: 78, shot: 72, tackle: 50, engine: 79 },
+  8: { name: 'HARNESS', roleLabel: 'MIDFIELDER', pace: 76, pass: 82, shot: 66, tackle: 74, engine: 87 },
+  9: { name: 'COLT', roleLabel: 'STRIKER', pace: 86, pass: 70, shot: 88, tackle: 45, engine: 81 },
+  10: { name: 'ASHWORTH', roleLabel: 'PLAYMAKER', pace: 79, pass: 86, shot: 73, tackle: 54, engine: 77 },
+  11: { name: 'WREN', roleLabel: 'WINGER', pace: 88, pass: 77, shot: 69, tackle: 49, engine: 82 },
+};
+// Bench: three named substitutes per side, brought on for the most tired legs.
+export const BENCH = {
+  LAN: [{ name: 'TALBOT', roleLabel: 'MIDFIELDER', pace: 80, pass: 83, shot: 68, tackle: 66, engine: 92 },
+        { name: 'RIVAS', roleLabel: 'STRIKER', pace: 90, pass: 72, shot: 85, tackle: 44, engine: 80 },
+        { name: 'QUARRY', roleLabel: 'CENTRE-BACK', pace: 65, pass: 69, shot: 40, tackle: 84, engine: 78 }],
+  PRE: [{ name: 'FELL', roleLabel: 'MIDFIELDER', pace: 77, pass: 80, shot: 64, tackle: 70, engine: 89 },
+        { name: 'DRAKE', roleLabel: 'STRIKER', pace: 87, pass: 68, shot: 83, tackle: 42, engine: 78 },
+        { name: 'STILE', roleLabel: 'FULL-BACK', pace: 82, pass: 70, shot: 46, tackle: 75, engine: 81 }],
+};
+// Press blocks the player can set with B: deeper blocks save legs, higher blocks hunt the ball.
+export const PRESS_BLOCKS = [
+  { key: 'LOW BLOCK', pressRange: 90, drain: 0.7, beat: 'BEAT IT: SWITCH THE PLAY' },
+  { key: 'MID BLOCK', pressRange: 140, drain: 1.0, beat: 'BEAT IT: THROUGH BALL' },
+  { key: 'HIGH PRESS', pressRange: 200, drain: 1.35, beat: 'BEAT IT: THROUGH BALL — THE SPACE IS BEHIND THEM' },
+];
+// Sixteen named moves: shaping one earns a sharper shot, counted through the night.
+export const MOVES = ['THIRD-MAN RUN', 'WALL PASS', 'OVERLAP', 'SWITCH OF PLAY', 'CUTBACK', 'ONE-TWO', 'DIAGONAL RUN', 'PRESS TRAP', 'THROUGH BALL', 'BACK-HEEL LAYOFF', 'WIDE ROTATION', 'DOUBLE WALL', 'INVERTED RUN', 'CHANNEL BALL', 'THIRD-MAN LAYOFF', 'COUNTER PRESS'];
+// The league around the cup: twenty clubs, four divisions, two up and two down.
+export const LEAGUE_CLUBS = ['Laneward FC', 'Pressford United', 'Kestrel Athletic', 'Marshgate Rovers', 'Saltmarsh Athletic', 'Kelling Town', 'Brineford City', 'Halloway Rovers', 'Cinderford United', 'Eastvale FC', 'Millbrook Town', 'Stonehaven', 'Ravensworth', 'Port Lisk', 'Gallowgate', 'Thornwick City', 'Ashcombe Rovers', 'Dunmere United', 'Fenwick Town', 'Lowmarsh FC'];
+// Half-time team talks: one choice, one real effect on the second half.
+export const TEAM_TALKS = [
+  { key: '1', name: 'RAISE THE PRESS', effect: 'press range +25%, legs drain faster' },
+  { key: '2', name: 'SHAPE THE MOVE', effect: 'pass refund +50%, moves sharpen faster' },
+  { key: '3', name: 'SAVE THE LEGS', effect: 'stamina +20 now, press range −20%' },
+];
 export const BALL = { radius: 15.5, friction: 0.32, passSpeed: 520, shotSpeed: 760, gravity: 900 };
 export function pitchPoint(fx, fy) { return { x: PITCH.x + fx * PITCH.width, y: PITCH.y + fy * PITCH.height }; }
 export function clamp(value, low, high) { return Math.max(low, Math.min(high, value)); }

@@ -1,5 +1,5 @@
 // Team AI: pressing the ball carrier, holding shape, lane runs, goalkeeper positioning.
-import { DIFFICULTY, PITCH, STAMINA, clamp, distance } from './config.js';
+import { DIFFICULTY, PITCH, PRESS_BLOCKS, STAMINA, clamp, distance } from './config.js';
 import { ballOwner } from './state.js';
 import { drainStamina, moveToward } from './players.js';
 import { passBall } from './passing.js';
@@ -68,7 +68,11 @@ export function runTeamAI(state, dt, humanPressing) {
     const defending = owner && owner.team !== p.team;
     const nearestDefender = defending && state.players.filter((q) => q.team === p.team && q.role !== 'GK')
       .sort((a, b) => distance(a, owner) - distance(b, owner))[0];
-    const shouldPress = defending && (p === nearestDefender || (p.team === 'LAN' && humanPressing && distance(p, owner) < diff.pressRange));
+    // Laneward's chosen press block sets how far the hunt reaches; the half-time talk bends it.
+    const block = PRESS_BLOCKS[state.pressIndex ?? 2];
+    const talkRange = state.teamTalk === 'RAISE THE PRESS' ? 1.25 : state.teamTalk === 'SAVE THE LEGS' ? 0.8 : 1;
+    const lanRange = block.pressRange * talkRange;
+    const shouldPress = defending && (p === nearestDefender || (p.team === 'LAN' && humanPressing && distance(p, owner) < lanRange) || (p.team === 'LAN' && block.key === 'HIGH PRESS' && distance(p, owner) < lanRange * 0.7));
     if (shouldPress) pressBallCarrier(state, p, dt);
     else { const t = teamShapeTarget(state, p); moveToward(p, t.x, t.y, dt, false); }
   }
