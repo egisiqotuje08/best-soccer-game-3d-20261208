@@ -54,15 +54,17 @@ export function createRenderer(canvas) {
   holoRing2.rotation.x = Math.PI / 1.8; holoRing2.position.set(0, 9, 0); scene.add(holoRing2);
 
   const figures = new Map();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(1.22, 22, 16),
-    new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(1.3, 22, 16),
+    new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.35, emissive: 0x333333 }));
   ball.castShadow = true; scene.add(ball);
   const markerC = document.createElement('canvas'); markerC.width = 128; markerC.height = 128;
   const mg = markerC.getContext('2d');
-  mg.strokeStyle = 'rgba(255,255,255,0.95)'; mg.lineWidth = 7;
+  mg.strokeStyle = 'rgba(6,20,32,0.9)'; mg.lineWidth = 11;
   mg.beginPath(); mg.arc(64, 64, 46, 0, Math.PI * 2); mg.stroke();
-  mg.strokeStyle = 'rgba(255,209,102,0.9)'; mg.lineWidth = 4;
-  mg.beginPath(); mg.arc(64, 64, 56, 0, Math.PI * 2); mg.stroke();
+  mg.strokeStyle = 'rgba(255,196,64,1)'; mg.lineWidth = 7;
+  mg.beginPath(); mg.arc(64, 64, 46, 0, Math.PI * 2); mg.stroke();
+  mg.strokeStyle = 'rgba(6,20,32,0.9)'; mg.lineWidth = 8;
+  for (const a of [0.6, 2.2, 3.8, 5.4]) { mg.beginPath(); mg.moveTo(64 + Math.cos(a) * 54, 64 + Math.sin(a) * 54); mg.lineTo(64 + Math.cos(a) * 62, 64 + Math.sin(a) * 62); mg.stroke(); }
   const markerTex = new THREE.CanvasTexture(markerC);
   const ballMarker = new THREE.Sprite(new THREE.SpriteMaterial({ map: markerTex, transparent: true, depthWrite: false, opacity: 0.9 }));
   scene.add(ballMarker);
@@ -232,6 +234,12 @@ export function createRenderer(canvas) {
     }
     const t = state.tactic;
     if (!t) return;
+    if (t.title && t.steps.length) {
+      const c = t.steps[0].from;
+      const cw = toWorld(c.x, c.y);
+      const title = textSprite(t.title, '#ffffff');
+      title.scale.set(5.2, 1.6, 1); title.position.set(cw.x, 8.8, cw.z); title.material.depthTest = false; title.renderOrder = 10; tacticGroup.add(title);
+    }
     for (const step of t.steps) {
       const a = toWorld(step.from.x, step.from.y, 10), b = toWorld(step.to.x, step.to.y, 10);
       const curve = new THREE.LineCurve3(a, b);
@@ -331,13 +339,13 @@ export function createRenderer(canvas) {
         : new THREE.Vector3(sw.x, 1.4, sw.z);
     } else if (shotKind === 'attack' || shotKind === 'corner' || shotKind === 'lanes') {
       // Close side broadcast: figures fill the frame, lanes and press readable at a glance.
-      targetPos = new THREE.Vector3(ballW.x * 0.85, 9, 21);
+      targetPos = new THREE.Vector3(ballW.x * 0.85, 7.5, 17.5);
       targetLook = new THREE.Vector3(ballW.x, 0.6, ballW.z * 0.55);
     } else if (state.phase === 'fulltime') {
       targetPos = new THREE.Vector3(0, 52, 88); targetLook = new THREE.Vector3(0, 0, 0);
     } else if (shotKind === 'cover') {
       // Full-pitch broadcast: both goals, both shapes and the move in one frame.
-      targetPos = new THREE.Vector3(-4, 38, 78); targetLook = new THREE.Vector3(2, 0, 0);
+      targetPos = new THREE.Vector3(-3, 34, 70); targetLook = new THREE.Vector3(3, 0, 0);
     } else {
       // Side broadcast angle drifting with the ball's third, like a TV match camera.
       targetPos = new THREE.Vector3(ballW.x * 0.42 + 6, 25, 63);
@@ -383,7 +391,7 @@ export function createRenderer(canvas) {
     ball.rotation.x += (state.ball.vy || 0) * dt * 0.02;
     ballHalo.position.copy(ball.position);
     ballMarker.position.copy(ball.position);
-    ballMarker.scale.setScalar(Math.max(3.8, camera.position.distanceTo(ball.position) * 0.115));
+    ballMarker.scale.setScalar(Math.max(4.2, camera.position.distanceTo(ball.position) * 0.135));
     ballRing.position.set(bw.x, 0.05, bw.z);
     ballRing.scale.setScalar(1 + Math.sin(time * 5) * 0.08);
     ballShadow.position.set(bw.x, 0.03, bw.z);

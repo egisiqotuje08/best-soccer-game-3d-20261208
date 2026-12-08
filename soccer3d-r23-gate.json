@@ -1,0 +1,73 @@
+{
+ "round": "r23",
+ "prejudge": {
+  "multos/openai-gpt6-luna-standard": {
+   "c1": 20,
+   "c2": 19,
+   "c3": 19,
+   "c4": 19,
+   "c5": 20,
+   "total": 97,
+   "weakest": "Lembar tangkapan layar statis belum menunjukkan secara langsung keterbacaan bola saat kecepatan tinggi maupun rasa passing dan shooting saat bergerak.",
+   "predicted_place": "1"
+  },
+  "multos/openai-gpt6-astra": {
+   "c1": 19,
+   "c2": 19,
+   "c3": 18,
+   "c4": 18,
+   "c5": 20,
+   "total": 94,
+   "weakest": "The ball can be difficult to read against the detailed pitch and busy HUD.",
+   "predicted_place": "1"
+  }
+ },
+ "duel_vs_sundown": {
+  "multos/openai-gpt6-luna-standard": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "B",
+      "margin": 2,
+      "reason": "B\u2019s sheet more clearly demonstrates a complete match lifecycle and exposes deeper, more readable passing, pressing, shooting, and stamina mechanics, while A has the stronger 3D stadium presentation."
+     },
+     "our_score": 0.3
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "A's tactical view makes the ball, both goals, passing shape, pressing, shooting feedback, and stamina easier to read than B's more distant stadium view."
+     },
+     "our_score": 0.3
+    }
+   ],
+   "bt": 0.3
+  },
+  "multos/openai-gpt6-astra": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "B",
+      "margin": 3,
+      "reason": "B wins because its screenshots demonstrate a much deeper match loop\u2014passing, pressing, stamina, shaped shots, tactics and league progression\u2014while A is cleaner but shows less mechanical depth."
+     },
+     "our_score": 0.2
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 3,
+      "reason": "B's polished 3D stadium, visible crowd, and clear match-to-full-time flow feel more complete than A's tutorial-heavy presentation."
+     },
+     "our_score": 0.8
+    }
+   ],
+   "bt": 0.5
+  }
+ }
+}
