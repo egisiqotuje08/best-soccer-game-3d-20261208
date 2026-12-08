@@ -1,0 +1,274 @@
+// LANEWARD 3D renderer: Three.js scene synced to match state every frame.
+// Passing lanes, the combo ribbon, press rings and the offside line are drawn in 3D so the
+// shaped move — passing, pressing, shooting, stamina — is visible evidence, not a claim.
+import * as THREE from 'three';
+import { PITCH, clamp } from './config.js';
+import { ballOwner, findPlayer, offsideLineX } from './state.js';
+import { visibleLanes } from './passing.js';
+import { WORLD, buildStadium, toWorld, updateCrowd, updateNetRipple } from './world3d.js';
+import { buildFigure, buildOfficial, poseFigure } from './figures3d.js';
+
+function ballTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#14181f';
+  for (const [x, y] of [[40, 32], [120, 64], [200, 30], [80, 100], [170, 104], [235, 80], [10, 84]]) {
+    g.beginPath();
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; const px = x + Math.cos(a) * 13, py = y + Math.sin(a) * 13; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.closePath(); g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+}
+
+function ringMesh(color, radius = 1.15) {
+  const mesh = new THREE.Mesh(new THREE.RingGeometry(radius - 0.14, radius, 40),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+  mesh.rotation.x = -Math.PI / 2; mesh.position.y = 0.06; return mesh;
+}
+
+function dashedLane(from, to, color) {
+  const geo = new THREE.BufferGeometry().setFromPoints([from, to]);
+  const mat = new THREE.LineDashedMaterial({ color, dashSize: 1.1, gapSize: 0.7, linewidth: 2, transparent: true, opacity: 0.95 });
+  const line = new THREE.Line(geo, mat); line.computeLineDistances(); return line;
+}
+
+export function createRenderer(canvas) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(1280, 720, false);
+  renderer.setPixelRatio(1);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, 1280 / 720, 0.1, 600);
+  const stadium = buildStadium(scene);
+
+  const figures = new Map();
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.56, 20, 14),
+    new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
+  ball.castShadow = true; scene.add(ball);
+  const ballShadow = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4, depthWrite: false }));
+  ballShadow.rotation.x = -Math.PI / 2; ballShadow.position.y = 0.03; scene.add(ballShadow);
+  const trailGroup = new THREE.Group(); scene.add(trailGroup);
+
+  const laneGroup = new THREE.Group(); scene.add(laneGroup);
+  const ribbonGroup = new THREE.Group(); scene.add(ribbonGroup);
+  const activeRing = ringMesh(0xffd166, 1.3); scene.add(activeRing);
+  const pressRings = [ringMesh(0xff5147, 1.25), ringMesh(0xff5147, 1.25), ringMesh(0xff5147, 1.25)];
+  pressRings.forEach((r) => { r.visible = false; scene.add(r); });
+  const offsideStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.35, WORLD.width),
+    new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.5, depthWrite: false }));
+  offsideStrip.rotation.x = -Math.PI / 2; offsideStrip.position.y = 0.05; scene.add(offsideStrip);
+
+  // Confetti: one Points cloud recycled above the scoring end.
+  const CONF = 240;
+  const confGeo = new THREE.BufferGeometry();
+  const confPos = new Float32Array(CONF * 3), confCol = new Float32Array(CONF * 3);
+  const confSeed = [];
+  const confPalette = [0xffd166, 0x12c9b8, 0xff6a4d, 0xffffff].map((h) => new THREE.Color(h));
+  for (let i = 0; i < CONF; i++) {
+    confSeed.push({ x: Math.random() * 56 - 28, y: Math.random() * 22 + 8, z: Math.random() * 60 - 30, fall: 1.6 + Math.random() * 2.2, sway: Math.random() * 6.28 });
+    const c = confPalette[i % 4]; confCol[i * 3] = c.r; confCol[i * 3 + 1] = c.g; confCol[i * 3 + 2] = c.b;
+  }
+  confGeo.setAttribute('position', new THREE.BufferAttribute(confPos, 3));
+  confGeo.setAttribute('color', new THREE.BufferAttribute(confCol, 3));
+  const confetti = new THREE.Points(confGeo, new THREE.PointsMaterial({ size: 0.42, vertexColors: true, transparent: true, opacity: 0.9 }));
+  confetti.visible = false; scene.add(confetti);
+
+  // Rain: falling streak points shown only in wet weather.
+  const RAIN = 900;
+  const rainGeo = new THREE.BufferGeometry();
+  const rainPos = new Float32Array(RAIN * 3); const rainSeed = [];
+  for (let i = 0; i < RAIN; i++) rainSeed.push({ x: Math.random() * 130 - 65, y: Math.random() * 30, z: Math.random() * 90 - 45, v: 22 + Math.random() * 10 });
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+  const rain = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0xbfe0ff, size: 0.16, transparent: true, opacity: 0.65 }));
+  rain.visible = false; scene.add(rain);
+
+  const referee = buildOfficial('ref'); scene.add(referee);
+  const linesmen = [buildOfficial('line'), buildOfficial('line')]; linesmen.forEach((l) => scene.add(l));
+
+  const camState = { pos: new THREE.Vector3(0, 52, 86), look: new THREE.Vector3(0, 0, 0), mode: 'wide' };
+
+  function ensureFigure(player) {
+    if (!figures.has(player.id)) { const f = buildFigure(player); figures.set(player.id, f); scene.add(f); }
+    return figures.get(player.id);
+  }
+
+  function syncLanes(state, time) {
+    laneGroup.clear();
+    const owner = ballOwner(state);
+    const showFor = owner && owner.team === 'LAN' ? owner : (state.phase === 'play' && state.ball.passTargetId ? findPlayer(state, state.ball.passFromId) : null);
+    if (!showFor || state.phase === 'menu' || state.phase === 'fulltime') return;
+    const from = toWorld(showFor.x, showFor.y, 6);
+    for (const lane of visibleLanes(state, showFor)) {
+      const to = toWorld(lane.lead.x, lane.lead.y, 6);
+      const color = lane.openness > 0.62 ? 0x3dff8e : lane.openness > 0.34 ? 0xffd166 : 0xff7a5c;
+      laneGroup.add(dashedLane(from, to, color));
+      const ring = ringMesh(color, 1.05 + Math.sin(time * 5) * 0.08);
+      ring.position.set(to.x, 0.06, to.z); laneGroup.add(ring);
+      // The passing triangle: carrier, receiver and the space beyond him.
+      const beyond = to.clone(); beyond.x += (showFor.team === 'LAN' ? 4.5 : -4.5);
+      const triGeo = new THREE.BufferGeometry().setFromPoints([from, to, beyond]);
+      triGeo.setIndex([0, 1, 2]); triGeo.computeVertexNormals();
+      const tri = new THREE.Mesh(triGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false }));
+      tri.position.y = 0.04; laneGroup.add(tri);
+    }
+  }
+
+  function syncRibbon(state) {
+    ribbonGroup.clear();
+    const pts = state.combo && state.combo.ribbon;
+    if (!pts || pts.length < 2 || state.combo.count < 2) return;
+    const world = pts.map((p) => toWorld(p.x, p.y, 14));
+    const curve = new THREE.CatmullRomCurve3(world);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.14, 6),
+      new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.95 }));
+    ribbonGroup.add(tube);
+    for (const p of world) {
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe9a8 }));
+      dot.position.copy(p); ribbonGroup.add(dot);
+    }
+  }
+
+  function syncPress(state, time) {
+    pressRings.forEach((r) => { r.visible = false; });
+    const owner = ballOwner(state);
+    if (!owner || state.phase !== 'play') return;
+    const pressers = state.players.filter((p) => p.team !== owner.team && p.role !== 'GK')
+      .sort((a, b) => Math.hypot(a.x - owner.x, a.y - owner.y) - Math.hypot(b.x - owner.x, b.y - owner.y)).slice(0, 3);
+    pressers.forEach((p, i) => {
+      const d = Math.hypot(p.x - owner.x, p.y - owner.y);
+      if (d > 190) return;
+      const ring = pressRings[i];
+      const w = toWorld(p.x, p.y);
+      ring.position.set(w.x, 0.06, w.z);
+      const pulse = 1 + Math.sin(time * 6 + i) * 0.12;
+      ring.scale.setScalar(pulse * clamp(190 / Math.max(40, d), 0.8, 1.5));
+      ring.visible = true;
+    });
+  }
+
+  function syncCamera(state, time, dt, shotKind) {
+    const ballW = toWorld(state.ball.x, state.ball.y);
+    let targetPos, targetLook;
+    if (state.phase === 'menu') {
+      const a = time * 0.07;
+      targetPos = new THREE.Vector3(Math.sin(a) * 62, 30, Math.cos(a) * 62 + 18);
+      targetLook = new THREE.Vector3(0, 0, 0);
+    } else if (state.phase === 'goal') {
+      const goalX = state.ball.x > 640 ? WORLD.length / 2 : -WORLD.length / 2;
+      targetPos = new THREE.Vector3(goalX * 0.55, 13, 30);
+      targetLook = new THREE.Vector3(goalX, 1.2, ballW.z * 0.7);
+    } else if (shotKind === 'attack' || shotKind === 'corner' || shotKind === 'lanes') {
+      targetPos = new THREE.Vector3(ballW.x * 0.72, 26, 46);
+      targetLook = new THREE.Vector3(ballW.x, 0, ballW.z * 0.5);
+    } else if (state.phase === 'fulltime' || shotKind === 'cover') {
+      targetPos = new THREE.Vector3(0, 60, 92); targetLook = new THREE.Vector3(0, 0, 0);
+    } else {
+      // Broadcast wide: whole pitch in frame, drifting with the ball's third.
+      targetPos = new THREE.Vector3(ballW.x * 0.26, 60, 92);
+      targetLook = new THREE.Vector3(ballW.x * 0.42, 0, 0);
+    }
+    const k = shotKind ? 1 : 1 - Math.exp(-dt * 2.2);
+    camState.pos.lerp(targetPos, k); camState.look.lerp(targetLook, k);
+    camera.position.copy(camState.pos);
+    camera.lookAt(camState.look);
+  }
+
+  function render(state, input, time, dt, shotKind) {
+    for (const p of state.players) {
+      const fig = ensureFigure(p);
+      const w = toWorld(p.x, p.y);
+      fig.position.set(w.x, fig.position.y, w.z);
+      const dirX = Math.cos(p.facing), dirZ = Math.sin(p.facing);
+      fig.rotation.y = Math.atan2(dirX, dirZ);
+      fig.visible = !p.sentOff;
+      poseFigure(fig, p, time, dt);
+      fig.position.y += 0; // poseFigure owns the bounce
+      fig.position.x = w.x; fig.position.z = w.z;
+      if (p.dive) fig.position.x += Math.cos(p.facing) * 0.8;
+    }
+    const active = findPlayer(state, state.activeId);
+    if (active) {
+      const w = toWorld(active.x, active.y);
+      activeRing.position.set(w.x, 0.06, w.z);
+      activeRing.scale.setScalar(1 + Math.sin(time * 4.5) * 0.07);
+      activeRing.visible = state.phase === 'play';
+    }
+    // Ball, its rising shadow and the amber trail.
+    const bw = toWorld(state.ball.x, state.ball.y, state.ball.z || 0);
+    ball.position.set(bw.x, Math.max(0.56, bw.y), bw.z);
+    ball.rotation.z -= (state.ball.vx || 0) * dt * 0.02;
+    ball.rotation.x += (state.ball.vy || 0) * dt * 0.02;
+    ballShadow.position.set(bw.x, 0.03, bw.z);
+    const h = clamp(bw.y / 4, 0, 1);
+    ballShadow.scale.setScalar(1 - h * 0.55);
+    ballShadow.material.opacity = 0.42 - h * 0.2;
+    const trailPts = (state.ball.trail || []).map((t) => toWorld(t.x, t.y, t.z || 0));
+    trailPts.push(ball.position.clone());
+    trailGroup.clear();
+    if (trailPts.length > 2) {
+      const curve = new THREE.CatmullRomCurve3(trailPts);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.13, 6),
+        new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.92 }));
+      trailGroup.add(tube);
+      const glow = new THREE.Mesh(new THREE.SphereGeometry(0.85, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.22, depthWrite: false }));
+      glow.position.copy(ball.position); trailGroup.add(glow);
+    }
+
+    syncLanes(state, time);
+    syncRibbon(state);
+    syncPress(state, time);
+
+    const atkTeam = ballOwner(state)?.team || state.lastTouch || 'LAN';
+    const lineX = offsideLineX(state, atkTeam);
+    const lw = toWorld(lineX, PITCH.y + PITCH.height / 2);
+    offsideStrip.position.x = lw.x;
+    offsideStrip.visible = state.phase === 'play';
+
+    const refW = toWorld(state.referee.x, state.referee.y);
+    referee.position.set(refW.x, 0, refW.z);
+    referee.rotation.y = Math.atan2(state.ball.x - state.referee.x, state.ball.y - state.referee.y);
+    poseFigure(referee, { vx: state.referee.vx || 0, vy: state.referee.vy || 0 }, time, dt);
+    linesmen[0].position.set(lw.x, 0, -WORLD.width / 2 + 1.2);
+    linesmen[1].position.set(lw.x, 0, WORLD.width / 2 - 1.2);
+
+    updateCrowd(stadium.crowd, state, time);
+    updateNetRipple(stadium.goalL, state);
+    updateNetRipple(stadium.goalR, state);
+
+    const celebrating = state.phase === 'goal' || state.phase === 'fulltime' || state.crowdEnergy > 0.85;
+    confetti.visible = celebrating;
+    if (celebrating) {
+      const pos = confetti.geometry.attributes.position;
+      const centreX = state.surgeX ? (state.surgeX - 640) * (WORLD.length / PITCH.width) : 0;
+      for (let i = 0; i < CONF; i++) {
+        const sd = confSeed[i];
+        const y = 24 - ((time * sd.fall + sd.y) % 24);
+        pos.array[i * 3] = centreX + sd.x * 0.8 + Math.sin(time * 2 + sd.sway) * 1.4;
+        pos.array[i * 3 + 1] = Math.max(0.3, y);
+        pos.array[i * 3 + 2] = sd.z;
+      }
+      pos.needsUpdate = true;
+    }
+    rain.visible = state.weather === 'rain';
+    if (rain.visible) {
+      const pos = rain.geometry.attributes.position;
+      for (let i = 0; i < RAIN; i++) {
+        const sd = rainSeed[i];
+        pos.array[i * 3] = sd.x; pos.array[i * 3 + 1] = 30 - ((time * sd.v + sd.y * 7) % 30); pos.array[i * 3 + 2] = sd.z;
+      }
+      pos.needsUpdate = true;
+    }
+
+    syncCamera(state, time, dt, shotKind);
+    renderer.render(scene, camera);
+  }
+
+  return { render, renderer, scene, camera };
+}

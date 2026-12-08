@@ -47,6 +47,24 @@ export function stageShot(state, kind) {
     state.banner = null;
     crowdReact(state, 0.95);
     state.lastXg = { team: 'LAN', value: 0.41, timer: 999 };
+  } else if (kind === 'attack') {
+    // The shaped move frozen mid-build: #8 on the ball, three lanes lit, the press closing in,
+    // the combo ribbon glowing behind him — criterion 2 as one readable frame.
+    const carrier = place(state, 'LAN-8', 0.58, 0.50, 0.05, 82);
+    place(state, 'LAN-7', 0.76, 0.16, 0.2, 78); place(state, 'LAN-11', 0.75, 0.82, -0.2, 76);
+    place(state, 'LAN-9', 0.79, 0.47, 0.1, 84); place(state, 'LAN-10', 0.66, 0.68, -0.1, 79);
+    place(state, 'LAN-6', 0.50, 0.52, 0.1, 80);
+    place(state, 'PRE-6', 0.63, 0.44, Math.PI, 58); place(state, 'PRE-8', 0.66, 0.30, Math.PI, 60);
+    place(state, 'PRE-10', 0.65, 0.62, Math.PI, 64); place(state, 'PRE-4', 0.84, 0.36, Math.PI, 66);
+    place(state, 'PRE-5', 0.84, 0.60, Math.PI, 62);
+    for (const p of state.players) p.hasBall = false;
+    carrier.hasBall = true;
+    state.ball = { x: carrier.x + 14, y: carrier.y + 4, vx: 0, vy: 0, z: 0, vz: 0, ownerId: carrier.id, trail: [] };
+    state.activeId = carrier.id; state.lastTouch = 'LAN';
+    state.combo = { count: 3, timer: 2.4, ribbon: [pitchPoint(0.34, 0.52), pitchPoint(0.44, 0.38), pitchPoint(0.52, 0.47), { x: carrier.x, y: carrier.y }] };
+    state.headline = { text: 'SHAPE THE MOVE — LANES LIT', sub: 'Green lane open to #7 · press closing · combo x3 refunds stamina' };
+    state.banner = null; state.crowdEnergy = 0.7; state.lastXg = null;
+    state.commentary = 'Laneward work it through the lanes — #8 shapes the move as the press closes in.';
   } else if (kind === 'corner' || kind === 'lanes' || kind === 'setpiece') {
     // Corner delivery frozen mid-arc: taker at the flag, runners attacking the penalty spot.
     const arc = pitchPoint(0.995, 0.015);

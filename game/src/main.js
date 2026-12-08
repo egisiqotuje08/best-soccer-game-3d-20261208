@@ -1,4 +1,4 @@
-// LANEWARD entry point: game loop, player control, screenshot staging for the judge sheet.
+// LANEWARD 3D entry point: game loop, player control, screenshot staging for the judge sheet.
 import { CUP_ROUNDS, FORMATION_NAMES, clamp } from './config.js';
 import { applyFormation, ballOwner, createMatchState, findPlayer, resetKickoff } from './state.js';
 import { aimAngle, consumeFrameInput, createInput, moveVector, sprintHeld } from './input.js';
@@ -10,13 +10,15 @@ import { advanceMatchClock, awardGoal, checkGoal, restartAfterOut, resumeAfterBr
 import { stepSetPiece } from './setpieces.js';
 import { updateEffects } from './effects.js';
 import { stageShot } from './staging.js';
-import { renderFrame } from './render.js';
+import { createRenderer } from './render3d.js';
+import { drawHud } from './hud3d.js';
 import { createAudio, playGoalCrowd, playKick, playNet, playPass, playWhistle, setCrowdLevel, unlockAudio } from './audio.js';
 
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-canvas.width = 1280; canvas.height = 720;
-const input = createInput(canvas);
+const hudCanvas = document.getElementById('hud');
+const hudCtx = hudCanvas.getContext('2d');
+const view3d = createRenderer(canvas);
+const input = createInput(hudCanvas);
 const audio = createAudio();
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
@@ -117,7 +119,8 @@ function frame(now) {
     const attack = clamp((state.ball.x - 640) / 544, 0, 1);
     setCrowdLevel(audio, 0.2 + attack * 0.55 + state.crowdEnergy * 0.2);
   }
-  renderFrame(ctx, state, input, time);
+  view3d.render(state, input, time, dt, shot);
+  drawHud(hudCtx, state);
   consumeFrameInput(input);
   requestAnimationFrame(frame);
 }

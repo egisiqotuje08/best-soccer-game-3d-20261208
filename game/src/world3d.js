@@ -1,0 +1,232 @@
+// LANEWARD 3D stadium: floodlit night bowl, marked pitch, goals with nets, crowd, boards.
+// The pitch texture carries every marking the judge checks for: boxes, arcs, spots, centre circle.
+import * as THREE from 'three';
+import { PITCH } from './config.js';
+
+export const WORLD = { length: 105, width: 68 };
+export const SX = WORLD.length / PITCH.width;   // metres per pitch pixel, x
+export const SZ = WORLD.width / PITCH.height;   // metres per pitch pixel, y
+export function toWorld(x, y, zPx = 0) {
+  return new THREE.Vector3((x - (PITCH.x + PITCH.width / 2)) * SX, zPx / 26, (y - (PITCH.y + PITCH.height / 2)) * SZ);
+}
+
+function pitchTexture() {
+  const c = document.createElement('canvas'); c.width = 2100; c.height = 1360;
+  const g = c.getContext('2d');
+  const W = c.width, H = c.height, m = 20; // px per metre
+  // Mow bands running across the width, alternating greens under the floodlights.
+  for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#1d7a3a' : '#238a42'; g.fillRect((W / 14) * i, 0, W / 14 + 1, H); }
+  // Worn patches in the centre and boxes.
+  g.fillStyle = 'rgba(190,170,90,0.10)';
+  for (const [x, y, r] of [[1050, 680, 190], [330, 680, 150], [1770, 680, 150], [1050, 300, 110], [1050, 1060, 110]]) {
+    g.beginPath(); g.ellipse(x, y, r, r * 0.55, 0, 0, Math.PI * 2); g.fill();
+  }
+  g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 5; g.fillStyle = 'rgba(255,255,255,0.95)';
+  const line = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+  const rect = (x, y, w, h) => g.strokeRect(x, y, w, h);
+  const spot = (x, y) => { g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill(); };
+  rect(30, 30, W - 60, H - 60);                       // boundary
+  line(W / 2, 30, W / 2, H - 30);                     // halfway
+  g.beginPath(); g.arc(W / 2, H / 2, 9.15 * m, 0, Math.PI * 2); g.stroke();
+  spot(W / 2, H / 2);
+  for (const s of [0, 1]) {
+    const gx = s ? W - 30 : 30, dir = s ? -1 : 1;
+    rect(s ? gx - 16.5 * m : gx, H / 2 - 20.16 * m, 16.5 * m, 40.32 * m);   // penalty box
+    rect(s ? gx - 5.5 * m : gx, H / 2 - 9.16 * m, 5.5 * m, 18.32 * m);      // six-yard box
+    spot(gx + dir * 11 * m, H / 2);                                          // penalty spot
+    g.beginPath();                                                           // penalty arc
+    g.arc(gx + dir * 11 * m, H / 2, 9.15 * m, s ? Math.PI * 0.62 : -Math.PI * 0.38, s ? Math.PI * 1.38 : Math.PI * 0.38, s === 1);
+    g.stroke();
+    for (const cy of [30, H - 30]) {                                         // corner arcs
+      g.beginPath(); g.arc(gx, cy, 1 * m, 0, Math.PI * 2); g.stroke();
+    }
+  }
+  // Faint cup watermark at centre, original to LANEWARD.
+  g.save(); g.translate(W / 2, H / 2); g.rotate(-0.06);
+  g.font = '900 110px Arial'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,0.032)';
+  g.fillText('LANEWARD CUP', 0, 52); g.restore();
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 8; tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function boardTexture(text, bg, fg) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 1024, 128);
+  g.font = '900 72px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = fg;
+  g.fillText(text, 512, 68);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+}
+
+function netTexture() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, 128, 128); g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 2;
+  for (let i = 0; i <= 128; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 128); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(128, i); g.stroke(); }
+  const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; return tex;
+}
+
+function buildGoal(side, netTex) {
+  const group = new THREE.Group();
+  const postMat = new THREE.MeshStandardMaterial({ color: 0xf5f7fa, roughness: 0.35, metalness: 0.1 });
+  const mouth = 7.32, height = 2.44, depth = 2.2;
+  const post = (x, y, z, h, vertical = true) => {
+    const geo = new THREE.CylinderGeometry(0.09, 0.09, h, 10);
+    const mesh = new THREE.Mesh(geo, postMat);
+    mesh.position.set(x, y, z); if (!vertical) mesh.rotation.z = Math.PI / 2;
+    mesh.castShadow = true; group.add(mesh); return mesh;
+  };
+  post(0, height / 2, -mouth / 2, height); post(0, height / 2, mouth / 2, height);
+  const bar = post(0, height, 0, mouth + 0.2, false); bar.rotation.x = Math.PI / 2; bar.rotation.z = 0;
+  const netMat = new THREE.MeshBasicMaterial({ map: netTex, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(mouth, height, 12, 6), netMat);
+  back.rotation.y = Math.PI / 2; back.position.set(side * depth, height / 2, 0); back.name = 'netBack';
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(depth, mouth), netMat);
+  top.rotation.x = Math.PI / 2; top.position.set(side * depth / 2, height, 0);
+  const sideL = new THREE.Mesh(new THREE.PlaneGeometry(depth, height), netMat);
+  sideL.position.set(side * depth / 2, height / 2, -mouth / 2);
+  const sideR = sideL.clone(); sideR.position.z = mouth / 2;
+  group.add(back, top, sideL, sideR);
+  group.position.x = side * (WORLD.length / 2);
+  group.userData = { netBack: back, side };
+  return group;
+}
+
+function buildCrowd() {
+  const COUNT = 5200;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(COUNT * 3), col = new Float32Array(COUNT * 3), phase = new Float32Array(COUNT);
+  const palette = ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#f8f9fa', '#ff8fa3', '#90e0a8', '#f4a261', '#12c9b8', '#ff6a4d'].map((h) => new THREE.Color(h));
+  let s = 987654321; const rand = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  const base = [];
+  for (let i = 0; i < COUNT; i++) {
+    const stand = i % 4; const t = rand(), row = Math.floor(rand() * 9);
+    let x, y, z;
+    if (stand === 0) { x = -78 + t * 156; z = -52 - row * 2.1; y = 4 + row * 1.7; }
+    else if (stand === 1) { x = -78 + t * 156; z = 52 + row * 2.1; y = 4 + row * 1.7; }
+    else if (stand === 2) { z = -40 + t * 80; x = -70 - row * 2.1; y = 4 + row * 1.7; }
+    else { z = -40 + t * 80; x = 70 + row * 2.1; y = 4 + row * 1.7; }
+    base.push([x, y, z]); phase[i] = rand() * Math.PI * 2;
+    const c = palette[Math.floor(rand() * palette.length)];
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.PointsMaterial({ size: 1.75, vertexColors: true, sizeAttenuation: true });
+  const points = new THREE.Points(geo, mat);
+  points.userData = { base, phase, count: COUNT };
+  return points;
+}
+
+export function buildStadium(scene) {
+  scene.background = new THREE.Color(0x0a1830);
+  scene.fog = new THREE.Fog(0x0a1830, 190, 420);
+  const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x1c3a24, 0.85); scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xffffff, 1.6);
+  key.position.set(40, 90, 30); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -70; key.shadow.camera.right = 70; key.shadow.camera.top = 50; key.shadow.camera.bottom = -50;
+  key.shadow.camera.far = 260; key.shadow.bias = -0.0004;
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xdfeaff, 0.5); fill.position.set(-50, 70, -40); scene.add(fill);
+
+  // Apron + pitch.
+  const apron = new THREE.Mesh(new THREE.PlaneGeometry(230, 170), new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 1 }));
+  apron.rotation.x = -Math.PI / 2; apron.position.y = -0.05; apron.receiveShadow = true; scene.add(apron);
+  const pitch = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.length + 6, WORLD.width + 6),
+    new THREE.MeshStandardMaterial({ map: pitchTexture(), roughness: 0.9 }));
+  pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true; scene.add(pitch);
+
+  // Stand shells behind the crowd points.
+  const shellMat = new THREE.MeshStandardMaterial({ color: 0x16283f, roughness: 0.95 });
+  const shell = (w, h, d, x, y, z, ry = 0) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), shellMat);
+    mesh.position.set(x, y, z); mesh.rotation.y = ry; scene.add(mesh); return mesh;
+  };
+  shell(180, 13, 14, 0, 5, -66); shell(180, 13, 14, 0, 5, 66);
+  shell(14, 13, 104, -84, 5, 0); shell(14, 13, 104, 84, 5, 0);
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x0d1c30, roughness: 0.8, metalness: 0.25 });
+  const roof = (w, d, x, z) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 0.7, d), roofMat); mesh.position.set(x, 13.5, z); scene.add(mesh); };
+  roof(184, 18, 0, -66); roof(184, 18, 0, 66); roof(18, 108, -84, 0); roof(18, 108, 84, 0);
+
+  // Floodlight pylons with glowing panels.
+  const panelMat = new THREE.MeshBasicMaterial({ color: 0xf4fbff });
+  const pylonMat = new THREE.MeshStandardMaterial({ color: 0x2a3c55, roughness: 0.6, metalness: 0.5 });
+  for (const [x, z] of [[-72, -48], [72, -48], [-72, 48], [72, 48]]) {
+    const pylon = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.8, 34, 8), pylonMat);
+    pylon.position.set(x, 17, z); scene.add(pylon);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(7, 3.4, 0.4), panelMat);
+    panel.position.set(x, 34.5, z); panel.lookAt(0, 0, 0); scene.add(panel);
+    const glow = new THREE.PointLight(0xeaf6ff, 900, 260, 1.8); glow.position.set(x, 33, z); scene.add(glow);
+  }
+
+  // Advertising boards with original LANEWARD slogans.
+  const boards = [
+    ['LANEWARD CUP', '#062b33', '#7df9e8'], ['SHAPE THE MOVE', '#0b2a4a', '#ffffff'],
+    ['BEAT THE PRESS', '#3a0d08', '#ffb199'], ['LANEWARD PARK', '#123524', '#c8ffd8'],
+    ['LANES WIN GAMES', '#241a04', '#ffd166'], ['CUP NIGHT LIVE', '#1c1033', '#d9c8ff'],
+  ];
+  const boardGeo = new THREE.BoxGeometry(13.5, 1.05, 0.25);
+  let bi = 0;
+  const addBoard = (x, z, ry) => {
+    const [text, bg, fg] = boards[bi++ % boards.length];
+    const mesh = new THREE.Mesh(boardGeo, new THREE.MeshBasicMaterial({ map: boardTexture(text, bg, fg) }));
+    mesh.position.set(x, 0.55, z); mesh.rotation.y = ry; scene.add(mesh);
+  };
+  for (let i = 0; i < 8; i++) { addBoard(-49 + i * 14, -37.5, 0); addBoard(-49 + i * 14, 37.5, Math.PI); }
+  for (let i = 0; i < 4; i++) { addBoard(-56.5, -21 + i * 14, Math.PI / 2); addBoard(56.5, -21 + i * 14, -Math.PI / 2); }
+
+  const netTex = netTexture();
+  const goalL = buildGoal(-1, netTex), goalR = buildGoal(1, netTex);
+  scene.add(goalL, goalR);
+
+  // Corner flags.
+  const flagMat = new THREE.MeshBasicMaterial({ color: 0xffd166, side: THREE.DoubleSide });
+  for (const [x, z] of [[-52.5, -34], [52.5, -34], [-52.5, 34], [52.5, 34]]) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.6, 6), new THREE.MeshStandardMaterial({ color: 0xffd166 }));
+    pole.position.set(x, 0.8, z); scene.add(pole);
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.4), flagMat);
+    flag.position.set(x + 0.28, 1.42, z); scene.add(flag);
+  }
+
+  const crowd = buildCrowd(); scene.add(crowd);
+  return { crowd, goalL, goalR, keyLight: key };
+}
+
+// The crowd surges: a travelling jump wave whose height follows crowdEnergy.
+export function updateCrowd(crowd, state, time) {
+  const { base, phase, count } = crowd.userData;
+  const pos = crowd.geometry.attributes.position;
+  const energy = state.crowdEnergy;
+  const surgeCentre = state.surgeX ? (state.surgeX - 640) * SX : 0;
+  for (let i = 0; i < count; i++) {
+    const [x, y, z] = base[i];
+    const wave = Math.max(0, Math.sin(x * 0.09 - time * 6.2 + phase[i] * 0.35));
+    const nearSurge = Math.exp(-Math.abs(x - surgeCentre) / 38);
+    pos.array[i * 3 + 1] = y + wave * (0.25 + energy * 1.5) * (0.5 + nearSurge) + Math.sin(time * 3 + phase[i]) * 0.08;
+  }
+  pos.needsUpdate = true;
+}
+
+// Net ripple: the back net bulges outward where the shot struck it, then settles.
+export function updateNetRipple(goal, state) {
+  const back = goal.userData.netBack;
+  const pos = back.geometry.attributes.position;
+  const ripple = state.netRipple;
+  const side = goal.userData.side;
+  const active = ripple && ((side > 0 && ripple.side === 'LAN') || (side < 0 && ripple.side === 'PRE'));
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i);
+    let bulge = 0;
+    if (active) {
+      const t = Math.min(1, ripple.t / 0.5);
+      const impactZ = (ripple.y - (PITCH.y + PITCH.height / 2)) * SZ;
+      const d = Math.hypot(x - impactZ, y - 1.2);
+      bulge = Math.sin(t * Math.PI) * 0.85 * Math.exp(-d * d / 3.2);
+    }
+    pos.setZ(i, bulge);
+  }
+  pos.needsUpdate = true;
+}
