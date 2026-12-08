@@ -1,0 +1,73 @@
+{
+ "round": "r26",
+ "prejudge": {
+  "multos/openai-gpt6-luna-standard": {
+   "c1": 20,
+   "c2": 20,
+   "c3": 19,
+   "c4": 19,
+   "c5": 20,
+   "total": 98,
+   "weakest": "The ball becomes quite small in the wide broadcast view, slightly reducing readability during fast play.",
+   "predicted_place": "1"
+  },
+  "multos/openai-gpt6-astra": {
+   "c1": 20,
+   "c2": 19,
+   "c3": 19,
+   "c4": 18,
+   "c5": 20,
+   "total": 96,
+   "weakest": "The ball is small in the wide broadcast view, making its speed and trajectory less readable than the players, pitch, and HUD.",
+   "predicted_place": "1"
+  }
+ },
+ "duel_vs_sundown": {
+  "multos/openai-gpt6-luna-standard": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "B",
+      "margin": 3,
+      "reason": "B presents a more complete and readable match with clear passing, pressing, shooting, formation, and full-time progression features, while A\u2019s heavier overlays obscure more of the on-pitch action."
+     },
+     "our_score": 0.2
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 2,
+      "reason": "Entry B\u2019s cohesive 3D stadium, visible ball and shot trajectories, and clearer match presentation make the gameplay feel more alive and polished."
+     },
+     "our_score": 0.7
+    }
+   ],
+   "bt": 0.45
+  },
+  "multos/openai-gpt6-astra": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "B",
+      "margin": 3,
+      "reason": "B unmistakably shows active, complete soccer with visible goals, ball, opposing kits, scoreboard, clock, and full-time results, while A\u2019s dominant screenshot is primarily a tactical-management overlay."
+     },
+     "our_score": 0.2
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 3,
+      "reason": "B offers a more cohesive 3D stadium, visible crowd, and arcing pass-and-shot paths for a more convincing match feel than A\u2019s dense pixel-art interface, while still demonstrating a complete tactical game and match ending."
+     },
+     "our_score": 0.8
+    }
+   ],
+   "bt": 0.5
+  }
+ }
+}
