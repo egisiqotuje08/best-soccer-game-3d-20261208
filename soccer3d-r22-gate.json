@@ -1,0 +1,55 @@
+{
+ "round": "r22",
+ "prejudge": {
+  "openai-gpt6-luna-standard": null,
+  "openai-gpt6-astra": null
+ },
+ "duel_vs_sundown": {
+  "multos/openai-gpt6-luna-standard": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "Entry A presents a complete, cohesive broadcast-style match \u2014 full marked pitch with stadium crowd and ad boards, live scoreboard with score and clock, a mid-game HUD (press, stamina, shot power, third-man runs) and a full-time stats screen \u2014 while Entry B's headline view is a label-cluttered tactical diagram with a cropped, atmosphere-free pitch."
+     },
+     "our_score": 0.7
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 3,
+      "reason": "B's cohesive 3D stadium, clear scoreboard and clock, and visible goal-to-full-time sequence feel substantially more polished than A's heavily overlaid top-down presentation."
+     },
+     "our_score": 0.8
+    }
+   ],
+   "bt": 0.75
+  },
+  "multos/openai-gpt6-astra": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "B",
+      "margin": 3,
+      "reason": "B shows the more polished and readable match, with clearer passing, pressing, and rising-shot feedback plus stronger evidence of layered gameplay depth."
+     },
+     "our_score": 0.2
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 3,
+      "reason": "B presents the same complete, mechanic-rich match with a markedly more polished 3D stadium, clearer live action and stronger crowd presentation than A's cluttered overhead view."
+     },
+     "our_score": 0.8
+    }
+   ],
+   "bt": 0.5
+  }
+ }
+}

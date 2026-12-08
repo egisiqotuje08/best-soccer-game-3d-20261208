@@ -102,7 +102,7 @@ export function drawShotTelemetry(ctx, state) {
   if (state.phase !== 'play') return;
   const x = 336 + 14, y = 720 - 76 + 44;
   const label = state.lastShot
-    ? `SHOT ${state.lastShot.speedKmh} km/h · ROSE ${state.lastShot.heightM.toFixed(1)} m · xG ${state.lastShot.xg.toFixed(2)}`
+    ? `SHOT ${state.lastShot.speedKmh} km/h · ROSE ${state.lastShot.heightM.toFixed(1)} m · TOPSPIN DIPS IT · xG ${state.lastShot.xg.toFixed(2)}`
     : `MOVE ${state.moveName || 'THIRD-MAN RUN'} · ${state.movesTonight || 0} OF 16 TONIGHT`;
   text(ctx, label, x, y, 12.5, '#ffe9a8', 'left', '900');
 }

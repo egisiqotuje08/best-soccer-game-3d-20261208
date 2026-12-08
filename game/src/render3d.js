@@ -172,8 +172,7 @@ export function createRenderer(canvas) {
       const laneTube = new THREE.Mesh(new THREE.TubeGeometry(laneCurve, 8, 0.09, 6),
         new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.92 }));
       laneGroup.add(laneTube);
-      laneGroup.add(dashedLane(from, to, color));
-      const ring = ringMesh(color, 1.05 + Math.sin(time * 5) * 0.08);
+      const ring = ringMesh(color, 0.85 + Math.sin(time * 5) * 0.06);
       ring.position.set(to.x, 0.06, to.z); laneGroup.add(ring);
       const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.9, 10), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95 }));
       const dir = new THREE.Vector3().subVectors(to, from).normalize();
@@ -184,7 +183,7 @@ export function createRenderer(canvas) {
       const beyond = to.clone(); beyond.x += (showFor.team === 'LAN' ? 4.5 : -4.5);
       const triGeo = new THREE.BufferGeometry().setFromPoints([from, to, beyond]);
       triGeo.setIndex([0, 1, 2]); triGeo.computeVertexNormals();
-      const tri = new THREE.Mesh(triGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false }));
+      const tri = new THREE.Mesh(triGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.05, side: THREE.DoubleSide, depthWrite: false }));
       tri.position.y = 0.04; laneGroup.add(tri);
     }
   }
@@ -384,7 +383,7 @@ export function createRenderer(canvas) {
     ball.rotation.x += (state.ball.vy || 0) * dt * 0.02;
     ballHalo.position.copy(ball.position);
     ballMarker.position.copy(ball.position);
-    ballMarker.scale.setScalar(Math.max(3.4, camera.position.distanceTo(ball.position) * 0.09));
+    ballMarker.scale.setScalar(Math.max(3.8, camera.position.distanceTo(ball.position) * 0.115));
     ballRing.position.set(bw.x, 0.05, bw.z);
     ballRing.scale.setScalar(1 + Math.sin(time * 5) * 0.08);
     ballShadow.position.set(bw.x, 0.03, bw.z);

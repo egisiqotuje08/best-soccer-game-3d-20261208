@@ -1,0 +1,160 @@
+{
+ "duel": {
+  "multos/openai-gpt6-luna-standard": [
+   {
+    "order": "AB",
+    "rep": 1,
+    "verdict": null,
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 0,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "A demonstrates greater tactical depth through passing modifiers, pressing, shot power, formations and multiple competition modes, while also presenting the pitch more clearly than B."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 0,
+    "verdict": null,
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 1,
+    "verdict": null,
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 3,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "A's convincing 3D ball travel, shot arc, crowd reaction, and polished match presentation create a clearer overall edge over B's more schematic top-down view."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 3,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A offers deeper, more clearly surfaced tactical play, with passing, pressing, shooting, stamina and set-piece choices that visibly reward constructing attacks rather than chasing the ball."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 2,
+    "verdict": null,
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 4,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "A\u2019s convincing 3D stadium, readable ball flight and goal celebrations give its tactical passing and shooting systems noticeably stronger game feel."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 4,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A shows markedly deeper match systems\u2014pressing, passing playbooks, stamina, formations, shooting variation and substitutions\u2014while still presenting a complete, polished match."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 2,
+    "verdict": null,
+    "err": null
+   }
+  ],
+  "multos/openai-gpt6-astra": [
+   {
+    "order": "AB",
+    "rep": 0,
+    "verdict": null,
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 0,
+    "verdict": null,
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 2,
+    "verdict": {
+     "winner": "B",
+     "margin": 3,
+     "reason": "Entry B shows substantially deeper soccer mechanics and strategy, including distinct pressing styles, passing and shooting roles, player stamina, formations, playbooks, and set-piece situations."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 2,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "A presents deeper, more readable mechanics\u2014clear passing options, defensive walls, shot feedback, stamina, formations, and radar\u2014while B\u2019s cluttered 3D presentation makes the ball and controls harder to read."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 1,
+    "verdict": null,
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 1,
+    "verdict": null,
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 3,
+    "verdict": null,
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 4,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A menunjukkan kedalaman permainan yang jelas lebih kaya melalui berbagai formasi, blok pressing, \u0432\u0430\u0440\u0438asi serangan, pengaturan shooting, stamina, substitusi, dan mode pertandingan."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 3,
+    "verdict": null,
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 4,
+    "verdict": null,
+    "err": null
+   }
+  ]
+ }
+}
