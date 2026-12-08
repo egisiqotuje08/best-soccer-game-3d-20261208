@@ -6,40 +6,6 @@ import { TEAM_AWAY, TEAM_HOME } from './config.js';
 const SKINS = [0xf2c79b, 0xc98a5e, 0x8a5a3b, 0xf8dcc0, 0xb77954, 0x6e4525];
 const HAIR = [0x1c1108, 0x3a2410, 0x0d0d0d, 0x5a3a1a, 0x222222, 0x4a2c14];
 
-function kitTexture(team, number, isGk, front = false) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-  const g = c.getContext('2d');
-  const shirt = isGk ? (team.key === 'LAN' ? '#ffd166' : '#22252b') : team.shirt;
-  const dark = isGk ? '#c9a13b' : team.shirtDark;
-  g.fillStyle = shirt; g.fillRect(0, 0, 512, 512);
-  // Woven shading + side panels so the shirt reads as cloth, not a flat block.
-  const grad = g.createLinearGradient(0, 0, 512, 0);
-  grad.addColorStop(0, 'rgba(0,0,0,0.20)'); grad.addColorStop(0.5, 'rgba(255,255,255,0.10)'); grad.addColorStop(1, 'rgba(0,0,0,0.20)');
-  g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
-  g.fillStyle = dark; g.fillRect(0, 0, 56, 512); g.fillRect(456, 0, 56, 512);
-  g.fillStyle = team.key === 'LAN' ? '#ffd166' : '#ffffff';
-  g.beginPath(); g.moveTo(0, 300); g.lineTo(512, 180); g.lineTo(512, 232); g.lineTo(0, 352); g.closePath(); g.fill(); // diagonal sash
-  g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(196, 18, 120, 30); // collar
-  if (front) {
-    // Chest: small number + club wordmark, like a real shirt front.
-    g.font = '900 92px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,0.4)'; g.strokeText(String(number), 400, 110);
-    g.fillStyle = '#ffffff'; g.fillText(String(number), 400, 110);
-    g.font = '900 64px Arial'; g.fillText(team.key === 'LAN' ? 'LANEWARD' : 'PRESSFORD', 256, 230);
-    g.font = '700 40px Arial'; g.fillStyle = 'rgba(255,255,255,0.85)';
-    g.fillText(team.key === 'LAN' ? 'LANEWARD PARK' : 'PRESSFORD UNITED', 256, 420);
-  } else {
-    // Back number, large and sharp.
-    g.font = '900 300px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 22; g.strokeStyle = 'rgba(0,0,0,0.45)'; g.strokeText(String(number), 256, 210);
-    g.fillStyle = '#ffffff'; g.fillText(String(number), 256, 210);
-    g.font = '700 44px Arial'; g.fillText(team.key === 'LAN' ? 'LANEWARD' : 'PRESSFORD', 256, 420);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  return tex;
-}
-
 // Wrap-around kit for the tapered torso: wordmark at the front seam, big number on the back.
 function kitCylinderTexture(team, number, isGk) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512;

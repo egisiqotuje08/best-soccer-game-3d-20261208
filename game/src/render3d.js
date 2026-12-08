@@ -47,7 +47,7 @@ export function createRenderer(canvas) {
   const stadium = buildStadium(scene);
 
   const figures = new Map();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.95, 22, 16),
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(1.05, 22, 16),
     new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
   ball.castShadow = true; scene.add(ball);
   const ballHalo = new THREE.Mesh(new THREE.SphereGeometry(1.25, 18, 12),
@@ -257,7 +257,7 @@ export function createRenderer(canvas) {
     }
     // Ball, its rising shadow and the amber trail.
     const bw = toWorld(state.ball.x, state.ball.y, state.ball.z || 0);
-    ball.position.set(bw.x, Math.max(0.95, bw.y), bw.z);
+    ball.position.set(bw.x, Math.max(1.05, bw.y), bw.z);
     ball.rotation.z -= (state.ball.vx || 0) * dt * 0.02;
     ball.rotation.x += (state.ball.vy || 0) * dt * 0.02;
     ballHalo.position.copy(ball.position);
@@ -289,7 +289,7 @@ export function createRenderer(canvas) {
     const lineX = offsideLineX(state, atkTeam);
     const lw = toWorld(lineX, PITCH.y + PITCH.height / 2);
     offsideStrip.position.x = lw.x;
-    offsideStrip.visible = state.phase === 'play';
+    offsideStrip.visible = state.phase === 'play' && !state.ball.shotBy && state.ball.x > 700;
 
     const refW = toWorld(state.referee.x, state.referee.y);
     referee.position.set(refW.x, 0, refW.z);
