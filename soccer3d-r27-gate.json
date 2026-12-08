@@ -1,0 +1,73 @@
+{
+ "round": "r27",
+ "prejudge": {
+  "multos/openai-gpt6-luna-standard": {
+   "c1": 20,
+   "c2": 19,
+   "c3": 18,
+   "c4": 19,
+   "c5": 18,
+   "total": 94,
+   "weakest": "The trajectory, spin and crowd reaction promised in the outline are not fully demonstrable from static screenshots.",
+   "predicted_place": "1"
+  },
+  "multos/openai-gpt6-astra": {
+   "c1": 20,
+   "c2": 19,
+   "c3": 19,
+   "c4": 19,
+   "c5": 19,
+   "total": 96,
+   "weakest": "Depth and feel are impressive in the outline, but the static sheet does not clearly demonstrate traveling passes, rising or spinning shots, or sustained crowd reaction.",
+   "predicted_place": "1"
+  }
+ },
+ "duel_vs_sundown": {
+  "multos/openai-gpt6-luna-standard": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "A",
+      "margin": 3,
+      "reason": "A\u2019s convincing 3D stadium presentation, curved ball trajectories, physical player feedback and crowd-backed goal sequence feel markedly more polished than B\u2019s flat, heavily overlaid tactical presentation."
+     },
+     "our_score": 0.8
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 2,
+      "reason": "B presents a more polished and legible 3D match while clearly showing passing, pressing, shooting, a live score and clock, and a full-time result."
+     },
+     "our_score": 0.7
+    }
+   ],
+   "bt": 0.75
+  },
+  "multos/openai-gpt6-astra": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "A\u2019s 3D match presentation, clearer ball and player readability, and polished stadium feel make it more compelling than B\u2019s heavily overlaid top-down interface."
+     },
+     "our_score": 0.7
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "A demonstrates a broader and clearer tactical game with visible passing options, pressing, through balls, shot shaping, stamina-oriented play, and full-time results, while B looks smoother but shows less gameplay depth."
+     },
+     "our_score": 0.3
+    }
+   ],
+   "bt": 0.5
+  }
+ }
+}
