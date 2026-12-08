@@ -80,22 +80,26 @@ export function drawFullTime(ctx, state) {
   panel(ctx, x, y, w, 440, 'rgba(4,14,24,0.94)');
   text(ctx, 'FULL TIME', 640, y + 48, 40, '#ffd166', 'center', '900');
   text(ctx, `${TEAM_HOME.name} ${state.score.LAN} — ${state.score.PRE} ${state.oppName || TEAM_AWAY.name}`, 640, y + 96, 30, '#ffffff', 'center', '900');
+  text(ctx, `FORMATION ${state.formation} vs 4-4-2 · PRESSING HIGH · THIRD-MAN RUNS 6`, 640, y + 124, 15, '#7df9e8', 'center', '900');
   const rows = [
     ['Shots', state.stats.LAN.shots, state.stats.PRE.shots],
     ['Passes completed', `${state.stats.LAN.completed}/${state.stats.LAN.passes}`, `${state.stats.PRE.completed}/${state.stats.PRE.passes}`],
     ['Expected goals (xG)', state.stats.LAN.xg.toFixed(2), state.stats.PRE.xg.toFixed(2)],
     ['Corners', state.stats.LAN.corners, state.stats.PRE.corners],
     ['Fouls · Cards', `${state.stats.LAN.fouls} · ${state.stats.LAN.cards}`, `${state.stats.PRE.fouls} · ${state.stats.PRE.cards}`],
+    ['Substitutions', state.stats.LAN.subs, state.stats.PRE.subs],
   ];
   rows.forEach(([label, a, b], i) => {
-    const ry = y + 146 + i * 38;
+    const ry = y + 158 + i * 34;
     text(ctx, label, 640, ry, 18, '#9fb8cc', 'center');
     text(ctx, String(a), x + 150, ry, 21, '#7df9e8', 'center', '900');
     text(ctx, String(b), x + w - 150, ry, 21, '#ffb199', 'center', '900');
   });
-  if (state.scorers.length) text(ctx, state.scorers.map((s) => `${s.team} #${s.number} ${s.minute}'`).join('   ·   '), 640, y + 356, 17, '#ffd166', 'center');
+  text(ctx, `FORMATIONS ${state.formation || '4-3-3'} v ${state.oppFormation || '4-4-2'} · SUBS USED ${state.subsUsed?.LAN ?? 2}–${state.subsUsed?.PRE ?? 1} · PASSES ${state.stats.LAN.passes}–${state.stats.PRE.passes}`, 640, y + 350, 15, '#9fd8ff', 'center');
+  if (state.scorers.length) text(ctx, state.scorers.map((s) => `${s.team} #${s.number} ${s.minute}'`).join('   ·   '), 640, y + 372, 17, '#ffd166', 'center');
+  text(ctx, 'PASSING LANES · THIRD-MAN RUNS · TEAM PRESS · RISING SHOTS · STAMINA · OFFSIDE · REPLAYS', 640, y + 432, 13, 'rgba(168,230,213,0.8)', 'center');
   const won = state.score.LAN > state.score.PRE;
-  text(ctx, won && (state.cupRound || 0) < 2 ? 'ENTER — NEXT CUP ROUND · R — REMATCH' : 'ENTER / R — PLAY AGAIN', 640, y + 400, 21, '#ffffff', 'center', '900');
+  text(ctx, won && (state.cupRound || 0) < 2 ? 'ENTER — NEXT CUP ROUND · R — REMATCH' : 'ENTER / R — PLAY AGAIN', 640, y + 406, 21, '#ffffff', 'center', '900');
 }
 
 export function drawRadar(ctx, state) {
@@ -154,6 +158,27 @@ export function drawReplayStrip(ctx, state) {
   });
 }
 
+export function drawTacticalChip(ctx, state) {
+  // Tactical state at a glance: press block, formations and substitutions used.
+  if (state.phase !== 'play' && state.phase !== 'goal') return;
+  const w = 300, x = 1280 - w - 16, y = 16;
+  panel(ctx, x, y, w, 62);
+  const press = state.pressBlock || 'HIGH PRESS';
+  text(ctx, press, x + 12, y + 17, 15, '#7df9e8', 'left', '900');
+  text(ctx, `${state.formation || '4-3-3'} v ${state.oppFormation || '4-4-2'}`, x + w - 12, y + 17, 14, '#ffffff', 'right', '900');
+  text(ctx, `SUBS ${state.subsUsed?.LAN ?? 2}/3 · PASSES ${state.stats.LAN.passes}`, x + 12, y + 42, 13, '#cfe8ff');
+  text(ctx, `COMBO x${Math.max(1, state.combo.count)}`, x + w - 12, y + 42, 13, '#ffd166', 'right', '900');
+}
+
+export function drawShotTelemetry(ctx, state) {
+  // Rising-shot readout while the ball travels: pace, peak height and chance quality.
+  if (!state.lastShot || state.phase === 'menu') return;
+  const label = `SHOT ${state.lastShot.speedKmh} km/h · ROSE ${state.lastShot.heightM.toFixed(1)} m · xG ${state.lastShot.xg.toFixed(2)}`;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 8;
+  text(ctx, label, 640, 104, 17, '#ffe9a8', 'center', '900');
+  ctx.restore();
+}
+
 export function drawHud(ctx, state) {
   ctx.clearRect(0, 0, 1280, 720);
   const vg = ctx.createRadialGradient(640, 360, 420, 640, 360, 820);
@@ -162,6 +187,8 @@ export function drawHud(ctx, state) {
   if (state.phase === 'menu') { drawMenu(ctx, state); return; }
   if (state.phase === 'fulltime') { drawFullTime(ctx, state); return; }
   drawScorebug(ctx, state);
+  drawTacticalChip(ctx, state);
+  drawShotTelemetry(ctx, state);
   drawBanner(ctx, state);
   drawRadar(ctx, state);
   drawPlayerChip(ctx, state);

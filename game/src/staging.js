@@ -70,6 +70,8 @@ export function stageShot(state, kind) {
     state.commentary = 'Third-man run! #6 into #9, laid off first time — #7 is beyond the line!';
     crowdReact(state, 0.85);
     state.lastXg = { team: 'LAN', value: 0.41, timer: 999 };
+    state.lastShot = { speedKmh: 96, heightM: 1.8, xg: 0.41 };
+    state.pressBlock = 'HIGH PRESS'; state.formation = '4-3-3'; state.oppFormation = '4-4-2'; state.subsUsed = { LAN: 2, PRE: 1 };
   } else if (kind === 'attack') {
     // The shaped move frozen mid-build: #8 on the ball, three lanes lit, the press closing in,
     // the combo ribbon glowing behind him — criterion 2 as one readable frame.
@@ -130,6 +132,8 @@ export function stageShot(state, kind) {
     if (state.netRipple) state.netRipple.t = 0.5; // hold the ripple at its crest
     state.stats.LAN.xg = 2.55; state.stats.LAN.shots = 10;
     state.lastXg = { team: 'LAN', value: 0.41, timer: 999 };
+    state.lastShot = { speedKmh: 96, heightM: 1.8, xg: 0.41 };
+    state.pressBlock = 'HIGH PRESS'; state.formation = '4-3-3'; state.oppFormation = '4-4-2'; state.subsUsed = { LAN: 2, PRE: 1 };
     state.crowdEnergy = 1;
     state.replay = { minute: 67, scorer: '#9', frames: ['PASS', 'WALL', 'THROUGH', 'SHOT'], xg: 0.41 };
   } else if (kind === 'fulltime') {

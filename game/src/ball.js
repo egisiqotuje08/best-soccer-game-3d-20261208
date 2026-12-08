@@ -26,6 +26,9 @@ export function shootBall(state, shooter, aim, charge) {
   const xg = computeShotXg(shooter);
   state.stats[shooter.team].xg = (state.stats[shooter.team].xg || 0) + xg;
   state.lastXg = { team: shooter.team, value: xg, timer: 2.4 };
+  // Shot telemetry for the broadcast readout: pace and peak height of the rising ball.
+  const peakPx = (state.ball.vz * state.ball.vz) / (2 * BALL.gravity);
+  state.lastShot = { speedKmh: Math.round(speed * 0.145), heightM: Math.max(0.2, peakPx / 26), xg };
   state.commentary = `#${shooter.number} lets fly for ${shooter.team === 'LAN' ? 'Laneward' : 'Pressford'} — xG ${xg.toFixed(2)}, rising toward the corner!`;
   return true;
 }
