@@ -92,7 +92,7 @@ export function stageShot(state, kind) {
     state.combo.beats = ['PASS +7', 'WALL +16', 'THROUGH +13'];
     state.headline = { text: 'SHAPE THE MOVE — LANES LIT', sub: 'Green lane open to OKAFOR · press closing · combo x3 refunds stamina' };
     state.banner = null; state.crowdEnergy = 0.7; state.lastXg = { team: 'LAN', value: 0.31, timer: 999 };
-    state.commentary = 'LINDQVIST shapes the move — the high press closes in, the lane to OKAFOR glows green.';
+    state.commentary = 'LINDQVIST shapes the move — press closing in';
   } else if (kind === 'corner' || kind === 'lanes' || kind === 'setpiece') {
     // Corner delivery frozen mid-arc: taker at the flag, runners attacking the penalty spot.
     const arc = pitchPoint(0.995, 0.015);

@@ -116,9 +116,12 @@ export function drawPlayerChip(ctx, state) {
 
 export function drawShotTelemetry(ctx, state) {
   // Shot readout lives inside the commentary strip, never floating over the play.
-  if (!state.lastShot || state.phase !== 'play') return;
+  if (state.phase !== 'play') return;
   const x = 336 + 14, y = 720 - 76 + 44;
-  text(ctx, `SHOT ${state.lastShot.speedKmh} km/h · ROSE ${state.lastShot.heightM.toFixed(1)} m · xG ${state.lastShot.xg.toFixed(2)}`, x, y, 12.5, '#ffe9a8', 'left', '900');
+  const label = state.lastShot
+    ? `SHOT ${state.lastShot.speedKmh} km/h · ROSE ${state.lastShot.heightM.toFixed(1)} m · xG ${state.lastShot.xg.toFixed(2)}`
+    : `MOVE ${state.moveName || 'THIRD-MAN RUN'} · ${state.movesTonight || 0} OF 16 TONIGHT`;
+  text(ctx, label, x, y, 12.5, '#ffe9a8', 'left', '900');
 }
 
 function drawCommentaryStrip(ctx, state) {
@@ -267,7 +270,7 @@ export function drawFullTime(ctx, state) {
     text(ctx, String(a), x + 90, ry, 20, '#7df9e8', 'center', '900');
     text(ctx, String(b), x + 370, ry, 20, '#ffb199', 'center', '900');
   });
-  if (state.scorers.length) text(ctx, fit(ctx, state.scorers.map((s) => `${s.name} ${s.minute}'`).join('  ·  '), 420, 15, '900'), x + 230, y + 336, 15, '#ffd166', 'center', '900');
+  if (state.scorers.length) text(ctx, fit(ctx, state.scorers.map((s) => `${s.name} ${s.minute}'`).join('  ·  '), 452, 13.5, '900'), x + 230, y + 336, 13.5, '#ffd166', 'center', '900');
   text(ctx, `${state.formation || '4-3-3'} v ${state.oppFormation || '4-4-2'} · ${state.pressBlock || 'HIGH PRESS'} · MOVES ${state.movesTonight || 0}/16`, x + 230, y + 364, 14, '#9fd8ff', 'center');
   const won = state.score.LAN > state.score.PRE || state.shootoutWinner === 'LAN';
   const round = CUP_ROUNDS[state.cupRound || 0];
