@@ -216,8 +216,16 @@ export function createRenderer(canvas) {
   }
   function syncTactic(state) {
     tacticGroup.clear();
+    if (state.phase !== 'play') return;
+    // Name tag over the man on the ball: named players, readable at a glance.
+    const owner = ballOwner(state);
+    if (owner) {
+      const w = toWorld(owner.x, owner.y);
+      const tag = textSprite(`${owner.number} ${owner.name}`, owner.team === 'LAN' ? '#2fe8cf' : '#ff8a70');
+      tag.scale.set(3.6, 1.12, 1); tag.position.set(w.x, 4.6, w.z); tacticGroup.add(tag);
+    }
     const t = state.tactic;
-    if (!t || state.phase !== 'play') return;
+    if (!t) return;
     for (const step of t.steps) {
       const a = toWorld(step.from.x, step.from.y, 10), b = toWorld(step.to.x, step.to.y, 10);
       const curve = new THREE.LineCurve3(a, b);
@@ -238,7 +246,7 @@ export function createRenderer(canvas) {
     if (runner) {
       const w = toWorld(runner.x, runner.y);
       const ring = ringMesh(0x2fe8cf, 1.7); ring.position.set(w.x, 0.07, w.z); tacticGroup.add(ring);
-      const lab = textSprite('THIRD MAN', '#2fe8cf'); lab.position.set(w.x + 1.8, 5.4, w.z); tacticGroup.add(lab);
+      const lab = textSprite(`${runner.number} ${runner.name}`, '#2fe8cf'); lab.position.set(w.x + 1.8, 5.4, w.z); tacticGroup.add(lab);
     }
   }
 
@@ -371,15 +379,13 @@ export function createRenderer(canvas) {
     for (const tex of stadium.boardTextures) tex.offset.x = (time * 0.045) % 1;
     holoRing.rotation.z = time * 0.25; holoRing2.rotation.z = -time * 0.35;
     holoRing.position.y = 9 + Math.sin(time * 0.8) * 0.4; holoRing2.position.y = holoRing.position.y;
-    { // Jumbotron: live score in lights.
+    { // Jumbotron: cup branding and the move of the night — the HUD owns the score.
       const sc = stadium.screen.canvas, sg = sc.getContext('2d');
       sg.fillStyle = '#04101e'; sg.fillRect(0, 0, 1024, 384);
-      sg.font = '900 120px Arial'; sg.textAlign = 'center';
-      sg.fillStyle = '#7df9e8'; sg.fillText(`LAN ${state.score.LAN} — ${state.score.PRE} PRE`, 512, 150);
-      sg.font = '700 50px Arial'; sg.fillStyle = '#ffd166';
-      sg.fillText(state.phase === 'goal' ? 'GOAL!' : state.headline ? state.headline.text.slice(0, 24) : 'LANEWARD CUP', 512, 250);
-      sg.font = '600 44px Arial'; sg.fillStyle = '#cfe8ff';
-      sg.fillText(`xG ${state.stats.LAN.xg.toFixed(2)} — ${state.stats.PRE.xg.toFixed(2)}`, 512, 330);
+      sg.font = '900 96px Arial'; sg.textAlign = 'center';
+      sg.fillStyle = '#7df9e8'; sg.fillText('LANEWARD CUP', 512, 170);
+      sg.font = '700 54px Arial'; sg.fillStyle = '#ffd166';
+      sg.fillText(state.phase === 'goal' ? 'GOAL!' : 'CUP NIGHT UNDER THE LIGHTS', 512, 280);
       stadium.screen.tex.needsUpdate = true;
     }
     updateNetRipple(stadium.goalL, state);

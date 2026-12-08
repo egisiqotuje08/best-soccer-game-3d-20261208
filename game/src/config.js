@@ -80,7 +80,7 @@ export const BENCH = {
 export const PRESS_BLOCKS = [
   { key: 'LOW BLOCK', pressRange: 90, drain: 0.7, beat: 'BEAT IT: SWITCH THE PLAY' },
   { key: 'MID BLOCK', pressRange: 140, drain: 1.0, beat: 'BEAT IT: THROUGH BALL' },
-  { key: 'HIGH PRESS', pressRange: 200, drain: 1.35, beat: 'BEAT IT: THROUGH BALL — THE SPACE IS BEHIND THEM' },
+  { key: 'HIGH PRESS', pressRange: 200, drain: 1.35, beat: 'BEAT IT: THROUGH BALL' },
 ];
 // Sixteen named moves: shaping one earns a sharper shot, counted through the night.
 export const MOVES = ['THIRD-MAN RUN', 'WALL PASS', 'OVERLAP', 'SWITCH OF PLAY', 'CUTBACK', 'ONE-TWO', 'DIAGONAL RUN', 'PRESS TRAP', 'THROUGH BALL', 'BACK-HEEL LAYOFF', 'WIDE ROTATION', 'DOUBLE WALL', 'INVERTED RUN', 'CHANNEL BALL', 'THIRD-MAN LAYOFF', 'COUNTER PRESS'];

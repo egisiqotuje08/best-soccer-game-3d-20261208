@@ -2,7 +2,7 @@
 export const STAGING_VOCAB = 'passing lanes · rising shot · xG · offside · corner delivery · crowd surge';
 import { CUP_ROUNDS, MATCH_SECONDS, pitchPoint } from './config.js';
 import { findPlayer, resetKickoff } from './state.js';
-import { awardGoal } from './rules.js';
+import { applyLeagueResult, awardGoal } from './rules.js';
 import { awardCorner, deliverCorner } from './setpieces.js';
 import { crowdReact } from './effects.js';
 
@@ -21,8 +21,10 @@ export function stageShot(state, kind) {
     LAN: { shots: 9, passes: 41, completed: 34, possession: 86, xg: 2.14, corners: 4, fouls: 7, cards: 1, subs: 1 },
     PRE: { shots: 6, passes: 33, completed: 25, possession: 48, xg: 1.08, corners: 3, fouls: 9, cards: 2, subs: 1 },
   };
-  state.scorers = [{ team: 'LAN', number: 9, minute: 23 }, { team: 'PRE', number: 10, minute: 41 }, { team: 'LAN', number: 7, minute: 58 }];
-  state.commentary = '#9 strikes it first time — the keeper is at full stretch!';
+  state.scorers = [{ team: 'LAN', number: 9, name: 'VARGA', minute: 23 }, { team: 'PRE', number: 10, name: 'ASHWORTH', minute: 41 }, { team: 'LAN', number: 7, name: 'OKAFOR', minute: 58 }];
+  state.commentary = 'VARGA strikes it first time — the keeper is at full stretch!';
+  state.sharperPct = 37; state.shotPowerPct = 79; state.moveName = 'THIRD-MAN RUN'; state.movesTonight = 5;
+  state.pressBlock = 'HIGH PRESS'; state.pressIndex = 2; state.subsUsed = { LAN: 2, PRE: 1 }; state.oppFormation = '4-4-2';
   place(state, 'LAN-1', 0.06, 0.50, 0, 96); place(state, 'LAN-2', 0.24, 0.14, 0.2, 76); place(state, 'LAN-4', 0.26, 0.36, 0.2, 74);
   place(state, 'LAN-5', 0.26, 0.64, -0.2, 70); place(state, 'LAN-3', 0.20, 0.84, -0.2, 72);
   place(state, 'LAN-6', 0.44, 0.50, 0.1, 80); place(state, 'LAN-8', 0.52, 0.30, 0.1, 82); place(state, 'LAN-10', 0.54, 0.68, -0.1, 79);
@@ -65,9 +67,9 @@ export function stageShot(state, kind) {
     };
     state.activeId = 'LAN-7';
     state.combo = { count: 3, timer: 2.4, ribbon: [{ x: passer.x, y: passer.y }, { x: wall.x, y: wall.y }, { x: bx.x, y: bx.y }, { x: runner.x, y: runner.y }] };
-    state.headline = { text: 'THIRD-MAN RUN — BEAT THE PRESS', sub: 'PASS → WALL → THROUGH · #7 breaks the line · 67th minute' };
+    state.headline = { text: 'THIRD-MAN RUN — BEAT THE PRESS', sub: 'PASS → WALL → THROUGH · OKAFOR breaks the line · 67th minute' };
     state.banner = null;
-    state.commentary = 'Third-man run! #6 into #9, laid off first time — #7 is beyond the line!';
+    state.commentary = 'THIRD-MAN RUN! DRAY finds OKAFOR +37%';
     crowdReact(state, 0.85);
     state.lastXg = { team: 'LAN', value: 0.41, timer: 999 };
     state.lastShot = { speedKmh: 96, heightM: 1.8, xg: 0.41 };
@@ -87,9 +89,10 @@ export function stageShot(state, kind) {
     state.ball = { x: carrier.x + 14, y: carrier.y + 4, vx: 0, vy: 0, z: 0, vz: 0, ownerId: carrier.id, trail: [] };
     state.activeId = carrier.id; state.lastTouch = 'LAN';
     state.combo = { count: 3, timer: 2.4, ribbon: [pitchPoint(0.34, 0.52), pitchPoint(0.44, 0.38), pitchPoint(0.52, 0.47), { x: carrier.x, y: carrier.y }] };
-    state.headline = { text: 'SHAPE THE MOVE — LANES LIT', sub: 'Green lane open to #7 · press closing · combo x3 refunds stamina' };
-    state.banner = null; state.crowdEnergy = 0.7; state.lastXg = null;
-    state.commentary = 'Laneward work it through the lanes — #8 shapes the move as the press closes in.';
+    state.combo.beats = ['PASS +7', 'WALL +16', 'THROUGH +13'];
+    state.headline = { text: 'SHAPE THE MOVE — LANES LIT', sub: 'Green lane open to OKAFOR · press closing · combo x3 refunds stamina' };
+    state.banner = null; state.crowdEnergy = 0.7; state.lastXg = { team: 'LAN', value: 0.31, timer: 999 };
+    state.commentary = 'LINDQVIST shapes the move — the high press closes in, the lane to OKAFOR glows green.';
   } else if (kind === 'corner' || kind === 'lanes' || kind === 'setpiece') {
     // Corner delivery frozen mid-arc: taker at the flag, runners attacking the penalty spot.
     const arc = pitchPoint(0.995, 0.015);
@@ -135,15 +138,17 @@ export function stageShot(state, kind) {
     state.lastShot = { speedKmh: 96, heightM: 1.8, xg: 0.41 };
     state.pressBlock = 'HIGH PRESS'; state.combo.beats = ['PASS +7', 'WALL +16', 'THROUGH +13']; state.formation = '4-3-3'; state.oppFormation = '4-4-2'; state.subsUsed = { LAN: 2, PRE: 1 };
     state.crowdEnergy = 1;
-    state.replay = { minute: 67, scorer: '#9', frames: ['PASS', 'WALL', 'THROUGH', 'SHOT'], xg: 0.41 };
+    state.replay = { minute: 67, scorer: '9 VARGA', frames: ['PASS', 'WALL', 'THROUGH', 'SHOT'], xg: 0.41 };
   } else if (kind === 'fulltime') {
     state.score = { LAN: 3, PRE: 1 }; state.elapsed = MATCH_SECONDS;
     state.stats = {
       LAN: { shots: 12, passes: 58, completed: 49, possession: 104, xg: 2.61, corners: 6, fouls: 8, cards: 1, subs: 1 },
       PRE: { shots: 7, passes: 44, completed: 33, possession: 76, xg: 1.22, corners: 3, fouls: 11, cards: 2, subs: 1 },
     };
-    state.scorers = [...state.scorers, { team: 'LAN', number: 9, minute: 67 }];
-    state.commentary = 'Full time at Laneward Park — Laneward take the cup night 3-1.';
+    state.scorers = [...state.scorers, { team: 'LAN', number: 9, name: 'VARGA', minute: 67 }];
+    applyLeagueResult(state);
+    state.subsUsed = { LAN: 3, PRE: 2 }; state.stats.LAN.subs = 3; state.stats.PRE.subs = 2;
+    state.commentary = 'Full time at Laneward Park — Laneward take the cup night 3-1 and climb the table.';
     state.headline = null;
     state.phase = 'fulltime'; state.banner = null; crowdReact(state, 1);
   }

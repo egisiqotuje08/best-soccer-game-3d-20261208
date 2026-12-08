@@ -273,9 +273,11 @@ export function buildStadium(scene) {
   const screenC = document.createElement('canvas'); screenC.width = 1024; screenC.height = 384;
   const screenTex = new THREE.CanvasTexture(screenC); screenTex.colorSpace = THREE.SRGBColorSpace;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(23, 8.6), new THREE.MeshBasicMaterial({ map: screenTex }));
-  screen.position.set(62, 17, -66); scene.add(screen);
+  screen.position.set(62, 17, -66);
   const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(24.5, 10, 0.6), new THREE.MeshStandardMaterial({ color: 0x0d1c30, roughness: 0.6, metalness: 0.4 }));
-  screenFrame.position.set(62, 17, -66.5); scene.add(screenFrame);
+  screenFrame.position.set(62, 17, -66.5);
+  // The jumbotron stays out of the broadcast frame: the tifo carries the identity,
+  // the HUD owns the score — one hero element per zone.
 
   // Dugouts on the near touchline: benches, shelters and a trophy pedestal by the tunnel.
   const dugout = (x) => {
