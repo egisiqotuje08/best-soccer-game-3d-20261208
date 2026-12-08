@@ -216,6 +216,12 @@ export function buildStadium(scene) {
   cg.fillStyle = '#101c2c'; cg.fillRect(0, 0, 1024, 256);
   const cPalette = ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#f8f9fa', '#ff8fa3', '#90e0a8', '#f4a261', '#12c9b8', '#ff6a4d', '#c98a5e', '#f2c79b'];
   let cs = 246813579; const crand = () => { cs = (cs * 1103515245 + 12345) % 2147483648; return cs / 2147483648; };
+  // Designed tifo blocks behind the speckle: teal/gold sections read as art direction, not noise.
+  const blockCols = ['#0a8a7d', '#12c9b8', '#ffd166', '#0d2b3a', '#e8f6f3', '#ff6a4d'];
+  for (let bx = 0; bx < 16; bx++) for (let by = 0; by < 4; by++) {
+    cg.fillStyle = blockCols[(bx * 3 + by * 5) % blockCols.length];
+    cg.globalAlpha = 0.55; cg.fillRect(bx * 64, by * 64, 64, 64); cg.globalAlpha = 1;
+  }
   for (let row = 0; row < 26; row++) for (let i = 0; i < 340; i++) {
     cg.fillStyle = cPalette[Math.floor(crand() * cPalette.length)];
     cg.fillRect(i * 3.1 + crand() * 1.4, row * 10 + crand() * 2, 2.2, 3.2);
@@ -257,6 +263,31 @@ export function buildStadium(scene) {
   screen.position.set(56, 20, -66); scene.add(screen);
   const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(24.5, 10, 0.6), new THREE.MeshStandardMaterial({ color: 0x0d1c30, roughness: 0.6, metalness: 0.4 }));
   screenFrame.position.set(56, 20, -66.5); scene.add(screenFrame);
+
+  // Dugouts on the near touchline: benches, shelters and a trophy pedestal by the tunnel.
+  const dugout = (x) => {
+    const grp = new THREE.Group();
+    const shelter = new THREE.Mesh(new THREE.BoxGeometry(9, 2.6, 0.3), new THREE.MeshStandardMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.35, roughness: 0.2 }));
+    shelter.position.set(0, 1.4, 0.8); grp.add(shelter);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.25, 2.2), new THREE.MeshStandardMaterial({ color: 0x0d2b3a, roughness: 0.6 }));
+    roof.position.set(0, 2.8, 0); grp.add(roof);
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.5, 0.8), new THREE.MeshStandardMaterial({ color: 0x123524, roughness: 0.8 }));
+    bench.position.set(0, 0.45, 0); grp.add(bench);
+    grp.position.set(x, 0, 40.5); scene.add(grp);
+  };
+  dugout(-14); dugout(14);
+  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 1.1, 12), new THREE.MeshStandardMaterial({ color: 0x1c2f4a, roughness: 0.5, metalness: 0.5 }));
+  pedestal.position.set(0, 0.55, 40.5); scene.add(pedestal);
+  const trophy = new THREE.Group();
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.3, 0.8, 14), new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.25, metalness: 0.9 }));
+  cup.position.y = 0.55; trophy.add(cup);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.16, 0.3, 10), new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.25, metalness: 0.9 }));
+  stem.position.y = 0.05; trophy.add(stem);
+  trophy.position.set(0, 1.15, 40.5); scene.add(trophy);
+  // Horizon glow behind the far stand for a designed night-sky gradient.
+  const glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(320, 60),
+    new THREE.MeshBasicMaterial({ color: 0x0e4a5a, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glowPlane.position.set(0, 26, -95); scene.add(glowPlane);
 
   const crowd = buildCrowd(); scene.add(crowd);
   return { crowd, goalL, goalR, keyLight: key, boardTextures, screen: { canvas: screenC, tex: screenTex } };

@@ -102,8 +102,9 @@ export function buildFigure(player) {
   const socksHex = isGk ? 0xffd166 : new THREE.Color(team.socks).getHex();
   const g = new THREE.Group();
 
-  const legL = buildLeg(skin, socksHex, 0x10131a); legL.hip.position.x = -0.11;
-  const legR = buildLeg(skin, socksHex, 0x10131a); legR.hip.position.x = 0.11;
+  const bootColor = [0xff5147, 0xffd166, 0x12c9b8, 0xf8f9fa, 0x10131a][player.number % 5];
+  const legL = buildLeg(skin, socksHex, bootColor); legL.hip.position.x = -0.11;
+  const legR = buildLeg(skin, socksHex, bootColor); legR.hip.position.x = 0.11;
 
   const shorts = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.32, 0.27), new THREE.MeshStandardMaterial({ color: shortsHex, roughness: 0.9 }));
   shorts.position.y = 0.98; shorts.castShadow = true;
@@ -124,11 +125,11 @@ export function buildFigure(player) {
   const armL = buildArm(shirtHex, skin); armL.shoulder.position.x = -0.32;
   const armR = buildArm(shirtHex, skin); armR.shoulder.position.x = 0.32;
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 18), new THREE.MeshStandardMaterial({ color: skin, roughness: 0.72 }));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 18), new THREE.MeshStandardMaterial({ color: skin, roughness: 0.72 }));
   head.position.y = 1.92; head.castShadow = true;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24),
     new THREE.MeshBasicMaterial({ map: faceTexture(skin, hairColor, player.number), transparent: false }));
-  face.position.set(0, 1.92, 0.148);
+  face.position.set(0, 1.92, 0.163);
   const hair = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 10, 0, Math.PI * 2, 0, Math.PI * (0.42 + (player.number % 3) * 0.07)),
     new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.95 }));
   hair.position.y = 1.95;
@@ -156,10 +157,10 @@ export function buildOfficial(kind) {
   trim.position.y = 1.6;
   const armL = buildArm(shirt, skin); armL.shoulder.position.x = -0.32;
   const armR = buildArm(shirt, skin); armR.shoulder.position.x = 0.32;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 18), new THREE.MeshStandardMaterial({ color: skin, roughness: 0.72 }));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 18), new THREE.MeshStandardMaterial({ color: skin, roughness: 0.72 }));
   head.position.y = 1.92; head.castShadow = true;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), new THREE.MeshBasicMaterial({ map: faceTexture(skin, 0x1c1108, 1) }));
-  face.position.set(0, 1.92, 0.148);
+  face.position.set(0, 1.92, 0.163);
   g.add(legL.hip, legR.hip, torso, trim, armL.shoulder, armR.shoulder, head, face);
   g.userData = { legL, legR, armL, armR, head, phase: kind === 'ref' ? 0.4 : 2.1, kick: 0, kickLeg: 1 };
   return g;

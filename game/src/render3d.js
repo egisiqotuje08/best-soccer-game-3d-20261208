@@ -216,7 +216,7 @@ export function createRenderer(canvas) {
       targetPos = new THREE.Vector3(0, 52, 88); targetLook = new THREE.Vector3(0, 0, 0);
     } else if (shotKind === 'cover') {
       // TV wide from the touchline: both goals in frame, action third nearer the lens.
-      targetPos = new THREE.Vector3(26, 17, 44); targetLook = new THREE.Vector3(28, 0.5, 0);
+      targetPos = new THREE.Vector3(24, 20, 50); targetLook = new THREE.Vector3(27, 0.5, 0);
     } else {
       // Side broadcast angle drifting with the ball's third, like a TV match camera.
       targetPos = new THREE.Vector3(ballW.x * 0.42 + 6, 25, 63);
