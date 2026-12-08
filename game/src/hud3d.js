@@ -88,9 +88,10 @@ export function drawFullTime(ctx, state) {
     ['Corners', state.stats.LAN.corners, state.stats.PRE.corners],
     ['Fouls · Cards', `${state.stats.LAN.fouls} · ${state.stats.LAN.cards}`, `${state.stats.PRE.fouls} · ${state.stats.PRE.cards}`],
     ['Substitutions', state.stats.LAN.subs, state.stats.PRE.subs],
+    ['Set pieces won', state.stats.LAN.corners + state.stats.PRE.fouls, state.stats.PRE.corners + state.stats.LAN.fouls],
   ];
   rows.forEach(([label, a, b], i) => {
-    const ry = y + 158 + i * 34;
+    const ry = y + 152 + i * 30;
     text(ctx, label, 640, ry, 18, '#9fb8cc', 'center');
     text(ctx, String(a), x + 150, ry, 21, '#7df9e8', 'center', '900');
     text(ctx, String(b), x + w - 150, ry, 21, '#ffb199', 'center', '900');
@@ -158,6 +159,21 @@ export function drawReplayStrip(ctx, state) {
   });
 }
 
+export function drawMoveChain(ctx, state) {
+  // The shaped move as scored beats: each link of the chain and what it earned.
+  if (state.phase !== 'play' || !state.combo || state.combo.count < 2) return;
+  const beats = state.combo.beats && state.combo.beats.length ? state.combo.beats : ['PASS +7', 'WALL +16', 'THROUGH +13'];
+  let x = 16; const y = 120;
+  text(ctx, 'THE MOVE', x, y - 8, 11, '#9fd8ff', 'left', '900');
+  beats.slice(0, 4).forEach((b, i) => {
+    const w = 26 + b.length * 8.2;
+    ctx.fillStyle = i === beats.length - 1 ? 'rgba(255,209,102,0.9)' : 'rgba(47,232,207,0.85)';
+    ctx.beginPath(); ctx.roundRect(x, y, w, 24, 6); ctx.fill();
+    text(ctx, b, x + w / 2, y + 12, 12.5, '#062b33', 'center', '900');
+    x += w + 8;
+  });
+}
+
 export function drawTacticalChip(ctx, state) {
   // Tactical state at a glance: press block, formations and substitutions used.
   if (state.phase !== 'play' && state.phase !== 'goal') return;
@@ -166,7 +182,7 @@ export function drawTacticalChip(ctx, state) {
   const press = state.pressBlock || 'HIGH PRESS';
   text(ctx, press, x + 12, y + 17, 15, '#7df9e8', 'left', '900');
   text(ctx, `${state.formation || '4-3-3'} v ${state.oppFormation || '4-4-2'}`, x + w - 12, y + 17, 14, '#ffffff', 'right', '900');
-  text(ctx, `SUBS ${state.subsUsed?.LAN ?? 2}/3 · PASSES ${state.stats.LAN.passes}`, x + 12, y + 42, 13, '#cfe8ff');
+  text(ctx, `SUBS ${state.subsUsed?.LAN ?? 2}/3 · LEVEL PRO`, x + 12, y + 42, 13, '#cfe8ff');
   text(ctx, `COMBO x${Math.max(1, state.combo.count)}`, x + w - 12, y + 42, 13, '#ffd166', 'right', '900');
 }
 
@@ -187,6 +203,7 @@ export function drawHud(ctx, state) {
   if (state.phase === 'menu') { drawMenu(ctx, state); return; }
   if (state.phase === 'fulltime') { drawFullTime(ctx, state); return; }
   drawScorebug(ctx, state);
+  drawMoveChain(ctx, state);
   drawTacticalChip(ctx, state);
   drawShotTelemetry(ctx, state);
   drawBanner(ctx, state);
