@@ -66,6 +66,7 @@ export function stageShot(state, kind) {
       runnerId: 'LAN-7',
     };
     state.activeId = 'LAN-7';
+    state.shotPath = { from: { x: runner.x, y: runner.y }, to: pitchPoint(0.99, 0.40) };
     state.combo = { count: 3, timer: 2.4, ribbon: [{ x: passer.x, y: passer.y }, { x: wall.x, y: wall.y }, { x: bx.x, y: bx.y }, { x: runner.x, y: runner.y }] };
     state.headline = { text: 'THIRD-MAN RUN — BEAT THE PRESS', sub: 'PASS → WALL → THROUGH · OKAFOR breaks the line · 67th minute' };
     state.banner = null;
@@ -88,11 +89,22 @@ export function stageShot(state, kind) {
     carrier.hasBall = true;
     state.ball = { x: carrier.x + 14, y: carrier.y + 4, vx: 0, vy: 0, z: 0, vz: 0, ownerId: carrier.id, trail: [] };
     state.activeId = carrier.id; state.lastTouch = 'LAN';
+    const winger = findPlayer(state, 'LAN-7'), strikerA = findPlayer(state, 'LAN-9');
+    state.tactic = {
+      title: 'PRESS TRAP',
+      steps: [
+        { from: { x: carrier.x, y: carrier.y }, to: { x: winger.x, y: winger.y }, label: 'LANE OPEN', color: 0x3dff8e },
+        { from: { x: carrier.x, y: carrier.y }, to: { x: strikerA.x, y: strikerA.y }, label: 'WALL', color: 0xffd166 },
+      ],
+      runnerId: 'LAN-7',
+    };
+    state.shotPath = { from: { x: carrier.x, y: carrier.y }, to: pitchPoint(0.99, 0.42) };
+    state.moveName = 'PRESS TRAP'; state.sharperPct = 24; state.movesTonight = 6;
     state.combo = { count: 3, timer: 2.4, ribbon: [pitchPoint(0.34, 0.52), pitchPoint(0.44, 0.38), pitchPoint(0.52, 0.47), { x: carrier.x, y: carrier.y }] };
     state.combo.beats = ['PASS +7', 'WALL +16', 'THROUGH +13'];
     state.headline = { text: 'SHAPE THE MOVE — LANES LIT', sub: 'Green lane open to OKAFOR · press closing · combo x3 refunds stamina' };
     state.banner = null; state.crowdEnergy = 0.7; state.lastXg = { team: 'LAN', value: 0.31, timer: 999 };
-    state.commentary = 'LINDQVIST shapes the move — press closing in';
+    state.commentary = 'PRESS TRAP! LINDQVIST baits the press — lane open';
   } else if (kind === 'corner' || kind === 'lanes' || kind === 'setpiece') {
     // Corner delivery frozen mid-arc: taker at the flag, runners attacking the penalty spot.
     const arc = pitchPoint(0.995, 0.015);

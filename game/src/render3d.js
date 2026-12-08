@@ -229,8 +229,8 @@ export function createRenderer(canvas) {
     for (const step of t.steps) {
       const a = toWorld(step.from.x, step.from.y, 10), b = toWorld(step.to.x, step.to.y, 10);
       const curve = new THREE.LineCurve3(a, b);
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.16, 6),
-        new THREE.MeshBasicMaterial({ color: step.color, transparent: true, opacity: 0.95 }));
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.1, 6),
+        new THREE.MeshBasicMaterial({ color: step.color, transparent: true, opacity: 0.85 }));
       tacticGroup.add(tube);
       const dir = b.clone().sub(a); const len = dir.length(); dir.normalize();
       const head = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.6, 10), new THREE.MeshBasicMaterial({ color: step.color }));
@@ -248,13 +248,26 @@ export function createRenderer(canvas) {
       const ring = ringMesh(0x2fe8cf, 1.7); ring.position.set(w.x, 0.07, w.z); tacticGroup.add(ring);
       const lab = textSprite(`${runner.number} ${runner.name}`, '#2fe8cf'); lab.position.set(w.x + 1.8, 5.4, w.z); tacticGroup.add(lab);
     }
-    // The other two men of the move carry name tags too: the tactic has people in it.
-    for (const id of ['LAN-6', 'LAN-9']) {
+    // Stamina bars over the men of the move: legs are a resource the viewer can read.
+    for (const id of ['LAN-6', 'LAN-9', t.runnerId]) {
       const p = findPlayer(state, id);
       if (!p) continue;
       const w = toWorld(p.x, p.y);
-      const tag = textSprite(`${p.number} ${p.name}`, '#ffd166');
-      tag.scale.set(3.4, 1.05, 1); tag.position.set(w.x, 4.4, w.z); tacticGroup.add(tag);
+      const bg = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.3), new THREE.MeshBasicMaterial({ color: 0x0a1626, transparent: true, opacity: 0.85, depthWrite: false }));
+      bg.position.set(w.x, 3.6, w.z); bg.quaternion.copy(camera.quaternion); tacticGroup.add(bg);
+      const frac = Math.max(0, Math.min(1, p.stamina / 100));
+      const fg = new THREE.Mesh(new THREE.PlaneGeometry(2.2 * frac, 0.2), new THREE.MeshBasicMaterial({ color: frac > 0.45 ? 0x3dff8e : frac > 0.22 ? 0xffd166 : 0xff5147, depthWrite: false }));
+      fg.position.set(w.x - 1.1 * (1 - frac), 3.6, w.z); fg.quaternion.copy(camera.quaternion); tacticGroup.add(fg);
+    }
+    // The shot path the move is building toward: a rising arc to the far corner.
+    if (state.shotPath) {
+      const a = toWorld(state.shotPath.from.x, state.shotPath.from.y, 4);
+      const b = toWorld(state.shotPath.to.x, state.shotPath.to.y, 30);
+      const mid = a.clone().lerp(b, 0.55); mid.y = 3.4;
+      const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.09, 6), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.85 }));
+      tacticGroup.add(tube);
+      const lab = textSprite('SHOT PATH', '#ffd166'); lab.scale.set(3.2, 1, 1); lab.position.set(mid.x, mid.y + 1.2, mid.z); tacticGroup.add(lab);
     }
   }
 

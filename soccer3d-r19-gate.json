@@ -1,0 +1,74 @@
+{
+ "ts_wib": "2026-12-08 11:03:19",
+ "round": "r19",
+ "prejudge": {
+  "multos/openai-gpt6-luna-standard": {
+   "c1": 20,
+   "c2": 19,
+   "c3": 19,
+   "c4": 18,
+   "c5": 20,
+   "total": 96,
+   "weakest": "The unusually dense HUD and tactical overlays obscure the pitch and ball more often than a cleaner, broadcast-polished winner.",
+   "predicted_place": "2-5"
+  },
+  "multos/openai-gpt6-astra": {
+   "c1": 20,
+   "c2": 19,
+   "c3": 19,
+   "c4": 18,
+   "c5": 20,
+   "total": 96,
+   "weakest": "The information-dense broadcast HUD competes with the pitch and players, reducing visual clarity compared with a cleaner winning entry.",
+   "predicted_place": "2-5"
+  }
+ },
+ "duel_vs_sundown": {
+  "multos/openai-gpt6-luna-standard": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "A's richer 3D presentation, clearer action feedback, and polished crowd and HUD make the match feel more alive than B's flatter, overlay-heavy interface."
+     },
+     "our_score": 0.7
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 3,
+      "reason": "B shows the same complete match loop but wins decisively on feel and readability through its 3D stadium, clearer ball and shot paths, and more polished goal presentation."
+     },
+     "our_score": 0.8
+    }
+   ],
+   "bt": 0.75
+  },
+  "multos/openai-gpt6-astra": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "B",
+      "margin": 2,
+      "reason": "B shows noticeably deeper soccer gameplay through clearer pressing, stamina, passing, shooting, and full-match progression, while still delivering a complete and readable match."
+     },
+     "our_score": 0.3
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 2,
+      "reason": "B delivers the more polished and cohesive match, with stronger stadium depth, clearer ball-and-pass visualization, and convincing end-to-end play."
+     },
+     "our_score": 0.7
+    }
+   ],
+   "bt": 0.5
+  }
+ }
+}

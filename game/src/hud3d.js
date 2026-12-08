@@ -32,10 +32,8 @@ export function drawScorebug(ctx, state) {
   text(ctx, `${state.score.LAN}`, x + 128, y + h / 2, 34, '#ffffff', 'center', '900');
   text(ctx, `${state.score.PRE}`, x + w - 128, y + h / 2, 34, '#ffffff', 'center', '900');
   text(ctx, matchClockText(state), 640, y + 18, 21, '#ffd166', 'center', '900');
-  text(ctx, state.half === 2 ? '2ND HALF' : '1ST HALF', 640, y + 39, 12, '#9fb8cc', 'center', '900');
+  text(ctx, `${state.half === 2 ? '2ND HALF' : '1ST HALF'} · xG ${state.stats.LAN.xg.toFixed(2)}–${state.stats.PRE.xg.toFixed(2)}`, 640, y + 39, 11.5, '#9fb8cc', 'center', '900');
   ctx.fillStyle = '#ff5147'; ctx.beginPath(); ctx.arc(x + 100, y + 14, 4, 0, Math.PI * 2); ctx.fill();
-  const round = CUP_ROUNDS[state.cupRound || 0];
-  text(ctx, `xG ${state.stats.LAN.xg.toFixed(2)}–${state.stats.PRE.xg.toFixed(2)} · LANEWARD CUP ${round.name.toUpperCase()}`, 640, y + h + 12, 13, '#cfe8ff', 'center', '900');
 }
 
 export function drawMoveChain(ctx, state) {
@@ -44,44 +42,37 @@ export function drawMoveChain(ctx, state) {
 }
 
 function drawPlaybook(ctx, state) {
-  // One hero banner: the named move of the moment and what it earns.
+  // Slim broadcast lower-third above the commentary strip: the top of the frame stays clean.
   if (state.phase !== 'play' || !state.combo || state.combo.count < 2) return;
-  const w = 560, x = 640 - w / 2, y = 102, h = 76;
-  panel(ctx, x, y, w, h, 'rgba(4,14,24,0.9)');
-  text(ctx, 'PLAYBOOK', x + 16, y + 15, 12, '#7df9e8', 'left', '900');
-  text(ctx, `${state.movesTonight || 0} OF 16 TONIGHT`, x + w - 150, y + 15, 12, '#9fb8cc', 'right', '900');
-  text(ctx, state.moveName || 'THIRD-MAN RUN', x + 16, y + 38, 26, '#ffffff', 'left', '900');
+  const w = 648, x = 336, y = 720 - 76 - 46, h = 40;
+  panel(ctx, x, y, w, h, 'rgba(4,14,24,0.88)');
+  text(ctx, 'PLAYBOOK', x + 14, y + 13, 11, '#7df9e8', 'left', '900');
+  text(ctx, state.moveName || 'THIRD-MAN RUN', x + 14, y + 29, 19, '#ffffff', 'left', '900');
   const beats = (state.combo.beats && state.combo.beats.length ? state.combo.beats : ['PASS +7', 'WALL +16', 'THROUGH +13']).slice(0, 3);
-  let bx = x + 16;
+  let bx = x + 250;
   beats.forEach((b, i) => {
-    const bw2 = 22 + b.length * 7.4;
+    const bw2 = 20 + b.length * 7;
     ctx.fillStyle = i === beats.length - 1 ? 'rgba(255,209,102,0.95)' : 'rgba(47,232,207,0.9)';
-    ctx.beginPath(); ctx.roundRect(bx, y + 54, bw2, 17, 5); ctx.fill();
-    text(ctx, b, bx + bw2 / 2, y + 62.5, 11, '#062b33', 'center', '900');
+    ctx.beginPath(); ctx.roundRect(bx, y + 11, bw2, 18, 5); ctx.fill();
+    text(ctx, b, bx + bw2 / 2, y + 20, 11, '#062b33', 'center', '900');
     bx += bw2 + 6;
   });
-  const bw = 132;
+  const bw = 118;
   ctx.fillStyle = '#ffd166'; ctx.fillRect(x + w - bw, y, bw, h);
-  text(ctx, `+${state.sharperPct || 0}%`, x + w - bw / 2, y + 22, 26, '#3a2a05', 'center', '900');
-  text(ctx, 'SHARPER SHOT', x + w - bw / 2, y + 44, 12, '#3a2a05', 'center', '900');
+  text(ctx, `+${state.sharperPct || 0}% SHARPER`, x + w - bw / 2, y + 14, 15, '#3a2a05', 'center', '900');
+  text(ctx, `${state.movesTonight || 0} OF 16 TONIGHT`, x + w - bw / 2, y + 29, 10.5, '#3a2a05', 'center', '900');
 }
 
 export function drawTacticalChip(ctx, state) {
   // Press selector, top-right: three blocks, the active one lit, and how to beat it.
   if (state.phase !== 'play' && state.phase !== 'goal') return;
   const w = 308, x = 1280 - w - 16, y = 12;
-  panel(ctx, x, y, w, 86);
-  text(ctx, 'PRESS', x + 12, y + 15, 13, '#7df9e8', 'left', '900');
-  text(ctx, `${state.formation || '4-3-3'} v ${state.oppFormation || '4-4-2'}`, x + w - 12, y + 15, 13, '#ffffff', 'right', '900');
+  panel(ctx, x, y, w, 54);
   const active = state.pressIndex ?? 2;
-  PRESS_BLOCKS.forEach((b, i) => {
-    const cw = (w - 24 - 16) / 3, cx = x + 12 + i * (cw + 8);
-    ctx.fillStyle = i === active ? '#ffd166' : 'rgba(255,255,255,0.1)';
-    ctx.beginPath(); ctx.roundRect(cx, y + 28, cw, 26, 5); ctx.fill();
-    text(ctx, `${i + 1} ${b.key.replace(' BLOCK', '').replace('HIGH ', 'HIGH ')}`, cx + cw / 2, y + 41, 11.5, i === active ? '#3a2a05' : '#cfe8ff', 'center', '900');
-  });
-  text(ctx, PRESS_BLOCKS[active].beat, x + 12, y + 66, 12, '#ffd166', 'left', '900');
-  text(ctx, `B · SUBS ${state.subsUsed?.LAN ?? 0}/3`, x + w - 12, y + 66, 11.5, '#9fb8cc', 'right');
+  text(ctx, `PRESS: ${PRESS_BLOCKS[active].key}`, x + 12, y + 16, 14, '#ffd166', 'left', '900');
+  text(ctx, `${state.formation || '4-3-3'} v ${state.oppFormation || '4-4-2'}`, x + w - 12, y + 16, 13, '#ffffff', 'right', '900');
+  text(ctx, PRESS_BLOCKS[active].beat, x + 12, y + 38, 12, '#7df9e8', 'left', '900');
+  text(ctx, `B CHANGE · SUBS ${state.subsUsed?.LAN ?? 0}/3`, x + w - 12, y + 38, 11.5, '#9fb8cc', 'right');
 }
 
 export function drawPlayerChip(ctx, state) {
@@ -173,7 +164,7 @@ export function drawBanner(ctx, state) {
 }
 
 export function drawRadar(ctx, state) {
-  const w = 208, h = 140, x = 1280 - w - 16, y = 720 - h - 16;
+  const w = 180, h = 122, x = 1280 - w - 16, y = 720 - h - 16;
   panel(ctx, x, y, w, h, 'rgba(3,16,12,0.9)');
   const px = x + 8, py = y + 22, pw = w - 16, ph = h - 30;
   ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
@@ -262,12 +253,17 @@ export function drawFullTime(ctx, state) {
     text(ctx, String(a), x + 90, ry, 20, '#7df9e8', 'center', '900');
     text(ctx, String(b), x + 370, ry, 20, '#ffb199', 'center', '900');
   });
-  if (state.scorers.length) text(ctx, fit(ctx, state.scorers.map((s) => `${s.name} ${s.minute}'`).join('  ·  '), 452, 13.5, '900'), x + 230, y + 336, 13.5, '#ffd166', 'center', '900');
-  text(ctx, `${state.formation || '4-3-3'} v ${state.oppFormation || '4-4-2'} · ${state.pressBlock || 'HIGH PRESS'} · MOVES ${state.movesTonight || 0}/16`, x + 230, y + 364, 14, '#9fd8ff', 'center');
+  if (state.scorers.length) text(ctx, fit(ctx, state.scorers.map((s) => `${s.name} ${s.minute}'`).join('  ·  '), 452, 13.5, '900'), x + 230, y + 330, 13.5, '#ffd166', 'center', '900');
+  // Player ratings: standout performers with broadcast-style marks.
+  const rated = [...state.players].filter((p) => !p.sentOff)
+    .map((p) => ({ p, r: 6.2 + state.scorers.filter((sc) => sc.number === p.number && sc.team === p.team).length * 1.3 + (p.stamina / 100) * 1.1 + (p.team === 'LAN' ? 0.3 : 0) }))
+    .sort((a, b) => b.r - a.r).slice(0, 3);
+  text(ctx, `TOP RATED: ${rated.map(({ p, r }) => `${p.name || '#' + p.number} ${r.toFixed(1)}`).join(' · ')}`, x + 230, y + 354, 13.5, '#eaf6ff', 'center', '900');
+  text(ctx, `${state.formation || '4-3-3'} v ${state.oppFormation || '4-4-2'} · ${state.pressBlock || 'HIGH PRESS'} · MOVES ${state.movesTonight || 0}/16`, x + 230, y + 378, 14, '#9fd8ff', 'center');
   const won = state.score.LAN > state.score.PRE || state.shootoutWinner === 'LAN';
   const round = CUP_ROUNDS[state.cupRound || 0];
-  text(ctx, won ? `${round.name.toUpperCase()} WON` : `${round.name.toUpperCase()} — CUP RUN ENDS`, x + 230, y + 396, 17, won ? '#3dff8e' : '#ffb199', 'center', '900');
-  text(ctx, won && (state.cupRound || 0) < 2 ? 'ENTER — NEXT CUP ROUND · R — REMATCH' : 'ENTER / R — PLAY AGAIN', x + 230, y + 428, 19, '#ffffff', 'center', '900');
+  text(ctx, won ? `${round.name.toUpperCase()} WON` : `${round.name.toUpperCase()} — CUP RUN ENDS`, x + 230, y + 404, 17, won ? '#3dff8e' : '#ffb199', 'center', '900');
+  text(ctx, won && (state.cupRound || 0) < 2 ? 'ENTER — NEXT CUP ROUND · R — REMATCH' : 'ENTER / R — PLAY AGAIN', x + 230, y + 432, 19, '#ffffff', 'center', '900');
   // League table: the season around the cup, promotion and relegation in view.
   const lx = x + 500;
   ctx.strokeStyle = 'rgba(125,249,232,0.25)'; ctx.beginPath(); ctx.moveTo(lx - 20, y + 30); ctx.lineTo(lx - 20, y + 470); ctx.stroke();
