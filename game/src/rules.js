@@ -75,7 +75,7 @@ export function makeSubstitutions(state) {
 export function startShootout(state) {
   state.phase = 'shootout';
   state.shootout = { round: 0, turn: 'LAN', lan: [], pre: [], aim: 0.5, timer: 1.2, done: false };
-  state.banner = { text: 'PENALTY SHOOTOUT', sub: 'Level at full time — five kicks each decide the cup tie', timer: 999 };
+  state.banner = { text: 'PENALTY SHOOTOUT', sub: 'Level at full time — five kicks each decide the cup tie', timer: 10 };
   state.commentary = 'Level at full time — penalties will decide this cup tie!';
 }
 export function takePenalty(state, aimX) {
@@ -95,7 +95,7 @@ export function takePenalty(state, aimX) {
     so.done = true;
     state.shootoutWinner = lanGoals > preGoals ? 'LAN' : 'PRE';
     state.phase = 'fulltime';
-    state.banner = { text: 'FULL TIME', sub: `${state.shootoutWinner === 'LAN' ? 'Laneward' : 'Pressford'} win ${lanGoals}–${preGoals} on penalties`, timer: 999 };
+    state.banner = { text: 'FULL TIME', sub: `${state.shootoutWinner === 'LAN' ? 'Laneward' : 'Pressford'} win ${lanGoals}–${preGoals} on penalties`, timer: 10 };
   }
   return scored;
 }
@@ -116,8 +116,8 @@ export function advanceMatchClock(state, dt) {
   if (ownerTeam) state.stats[ownerTeam].possession += dt;
   if (!state.subsDone && state.elapsed >= MATCH_SECONDS * (60 / 90)) { state.subsDone = true; makeSubstitutions(state); }
   if (state.half === 1 && state.elapsed >= MATCH_SECONDS / 2) {
-    state.half = 2; state.phase = 'halftime'; state.phaseTimer = 999;
-    state.banner = { text: 'HALF TIME', sub: `Laneward ${state.score.LAN} - ${state.score.PRE} Pressford — pick the team talk`, timer: 999 };
+    state.half = 2; state.phase = 'halftime'; state.phaseTimer = 10; // team-talk window; play resumes on its own if no talk is picked
+    state.banner = { text: 'HALF TIME', sub: `Laneward ${state.score.LAN} - ${state.score.PRE} Pressford — pick the team talk`, timer: 10 };
     for (const p of state.players) p.stamina = Math.min(100, p.stamina + 35);
     return 'halftime';
   }
@@ -129,7 +129,7 @@ export function endMatch(state) {
   if (state.score.LAN === state.score.PRE) { startShootout(state); crowdReact(state, 0.9); return; }
   state.phase = 'fulltime'; state.phaseTimer = 0;
   const winner = state.score.LAN > state.score.PRE ? 'Laneward FC win' : `${state.oppName || 'Pressford United'} win`;
-  state.banner = { text: 'FULL TIME', sub: winner, timer: 999 };
+  state.banner = { text: 'FULL TIME', sub: winner, timer: 10 };
   crowdReact(state, state.score.LAN >= state.score.PRE ? 1 : 0.4);
 }
 // Offside restart: the defending side takes a free kick from the line where the flag went up.

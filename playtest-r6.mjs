@@ -4,7 +4,7 @@ import { movePlayer, separatePlayers, updateReferee } from './game/src/players.j
 import { passBall } from './game/src/passing.js';
 import { shootBall, integrateBall, ballOutOfPlay } from './game/src/ball.js';
 import { runTeamAI } from './game/src/ai.js';
-import { advanceMatchClock, awardGoal, checkGoal, restartAfterOut, resumeAfterBreak } from './game/src/rules.js';
+import { advanceMatchClock, awardGoal, checkGoal, restartAfterOut, resumeAfterBreak, takePenalty } from './game/src/rules.js';
 import { stepSetPiece } from './game/src/setpieces.js';
 import { updateEffects } from './game/src/effects.js';
 
@@ -31,6 +31,7 @@ function step() {
     if (state.phaseTimer <= 0) resumeAfterBreak(state);
     return;
   }
+  if (state.phase === 'shootout') { takePenalty(state, 0.2 + (guard % 5) * 0.15); return; }
   if (state.phase !== 'play') return;
   runTeamAI(state, dt, false);
   if (state.phase !== 'play') return;

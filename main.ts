@@ -24,7 +24,7 @@ const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 // LANEWARD hand-in guard: the entry ships exactly four broadcast captures, cover first,
 // so refuse to hand in a dossier whose screenshots folder drifted from that set.
-const LANEWARD_SHOTS = ['1-cover.jpg', '2-attack.jpg', '3-goal.jpg', '4-fulltime.jpg'];
+const LANEWARD_SHOTS = ['1-cover.jpg', '2-menu.jpg', '3-goal.jpg', '4-fulltime.jpg'];
 for (const shot of LANEWARD_SHOTS) {
   if (!existsSync(join(here, 'screenshots', shot))) {
     throw new Error(`LANEWARD hand-in: missing broadcast capture screenshots/${shot}`);
