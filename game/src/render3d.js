@@ -6,7 +6,7 @@ import { PITCH, clamp } from './config.js';
 import { ballOwner, findPlayer, offsideLineX } from './state.js';
 import { visibleLanes } from './passing.js';
 import { WORLD, buildStadium, toWorld, updateCrowd, updateNetRipple } from './world3d.js';
-import { buildFigure, buildOfficial, poseFigure } from './figures3d.js';
+import { buildFigure, buildOfficial, poseFigure, triggerKick } from './figures3d.js';
 
 function ballTexture() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128;
@@ -14,7 +14,7 @@ function ballTexture() {
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#14181f';
   for (const [x, y] of [[40, 32], [120, 64], [200, 30], [80, 100], [170, 104], [235, 80], [10, 84]]) {
     g.beginPath();
-    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; const px = x + Math.cos(a) * 13, py = y + Math.sin(a) * 13; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; const px = x + Math.cos(a) * 21, py = y + Math.sin(a) * 21; i ? g.lineTo(px, py) : g.moveTo(px, py); }
     g.closePath(); g.fill();
   }
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
@@ -73,7 +73,7 @@ export function createRenderer(canvas) {
       tagCache.set(player.id, new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
     }
     const sprite = new THREE.Sprite(tagCache.get(player.id));
-    sprite.scale.setScalar(1.5); return sprite;
+    sprite.scale.setScalar(0.95); return sprite;
   }
   function syncTags(state) {
     tagGroup.clear();
@@ -88,7 +88,7 @@ export function createRenderer(canvas) {
       const p = findPlayer(state, id); if (!p) continue;
       const tag = numberTag(p);
       const w = toWorld(p.x, p.y);
-      tag.position.set(w.x, 3.4, w.z);
+      tag.position.set(w.x, 2.9, w.z);
       tagGroup.add(tag);
     }
   }
@@ -194,18 +194,25 @@ export function createRenderer(canvas) {
       targetPos = new THREE.Vector3(Math.sin(a) * 62, 30, Math.cos(a) * 62 + 18);
       targetLook = new THREE.Vector3(0, 0, 0);
     } else if (state.phase === 'goal') {
-      const goalX = state.ball.x > 640 ? WORLD.length / 2 : -WORLD.length / 2;
-      targetPos = new THREE.Vector3(goalX * 0.55, 13, 30);
-      targetLook = new THREE.Vector3(goalX, 1.2, ballW.z * 0.7);
+      // Celebration camera: low orbit around the scorer, crowd surging behind him.
+      const scorer = state.players.find((p) => p.celebrate > 0) || state.players[10];
+      const sw = toWorld(scorer.x, scorer.y);
+      const a = time * 0.55;
+      targetPos = new THREE.Vector3(sw.x + Math.sin(a) * 11, 3.4, sw.z + Math.cos(a) * 11 + 4);
+      targetLook = new THREE.Vector3(sw.x, 1.4, sw.z);
     } else if (shotKind === 'attack' || shotKind === 'corner' || shotKind === 'lanes') {
-      targetPos = new THREE.Vector3(ballW.x * 0.78, 19, 37);
-      targetLook = new THREE.Vector3(ballW.x, 0, ballW.z * 0.5);
-    } else if (state.phase === 'fulltime' || shotKind === 'cover') {
-      targetPos = new THREE.Vector3(13, 47, 83); targetLook = new THREE.Vector3(9, 0, 0);
+      // Close side broadcast: figures fill the frame, lanes and press readable at a glance.
+      targetPos = new THREE.Vector3(ballW.x * 0.82, 13, 27);
+      targetLook = new THREE.Vector3(ballW.x, 0.6, ballW.z * 0.55);
+    } else if (state.phase === 'fulltime') {
+      targetPos = new THREE.Vector3(0, 52, 88); targetLook = new THREE.Vector3(0, 0, 0);
+    } else if (shotKind === 'cover') {
+      // TV wide from the touchline: both goals in frame, action third nearer the lens.
+      targetPos = new THREE.Vector3(15, 29, 73); targetLook = new THREE.Vector3(10, 0.5, 0);
     } else {
-      // Broadcast wide: whole pitch in frame, drifting with the ball's third.
-      targetPos = new THREE.Vector3(ballW.x * 0.3 + 8, 47, 83);
-      targetLook = new THREE.Vector3(ballW.x * 0.45 + 4, 0, 0);
+      // Side broadcast angle drifting with the ball's third, like a TV match camera.
+      targetPos = new THREE.Vector3(ballW.x * 0.42 + 6, 25, 63);
+      targetLook = new THREE.Vector3(ballW.x * 0.55 + 3, 0.6, 0);
     }
     const k = shotKind ? 1 : 1 - Math.exp(-dt * 2.2);
     camState.pos.lerp(targetPos, k); camState.look.lerp(targetLook, k);
@@ -213,7 +220,14 @@ export function createRenderer(canvas) {
     camera.lookAt(camState.look);
   }
 
+  let lastKickKey = '';
   function render(state, input, time, dt, shotKind) {
+    const kickKey = `${state.ball.shotBy || ''}|${state.ball.passFromId || ''}|${state.ball.ownerId || ''}`;
+    if (kickKey !== lastKickKey) {
+      const kickerId = state.ball.shotBy || state.ball.passFromId;
+      if (kickerId && !state.ball.ownerId) { const f = figures.get(kickerId); if (f) triggerKick(f, 1); }
+      lastKickKey = kickKey;
+    }
     for (const p of state.players) {
       const fig = ensureFigure(p);
       const w = toWorld(p.x, p.y);
@@ -274,6 +288,7 @@ export function createRenderer(canvas) {
     linesmen[1].position.set(lw.x, 0, WORLD.width / 2 - 1.2);
 
     updateCrowd(stadium.crowd, state, time);
+    for (const tex of stadium.boardTextures) tex.offset.x = (time * 0.045) % 1;
     updateNetRipple(stadium.goalL, state);
     updateNetRipple(stadium.goalR, state);
 

@@ -42,6 +42,12 @@ function pitchTexture() {
     }
   }
   // Faint cup watermark at centre, original to LANEWARD.
+  // Fine grass speckle over the mow bands for a sharp, real-turf grain.
+  let gs = 135792468; const grand = () => { gs = (gs * 1103515245 + 12345) % 2147483648; return gs / 2147483648; };
+  for (let i = 0; i < 26000; i++) {
+    g.fillStyle = grand() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,40,0,0.07)';
+    g.fillRect(grand() * W, grand() * H, 2.2, 2.2);
+  }
   g.save(); g.translate(W / 2, H / 2); g.rotate(-0.06);
   g.font = '900 110px Arial'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,0.032)';
   g.fillText('LANEWARD CUP', 0, 52); g.restore();
@@ -52,11 +58,15 @@ function pitchTexture() {
 
 function boardTexture(text, bg, fg) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 128;
+  // LED panel: bright fill with a fine dot grid so boards read as electronic signage.
   const g = c.getContext('2d');
   g.fillStyle = bg; g.fillRect(0, 0, 1024, 128);
   g.font = '900 72px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = fg;
   g.fillText(text, 512, 68);
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+  g.fillStyle = 'rgba(0,0,0,0.16)';
+  for (let dx = 0; dx < 1024; dx += 8) for (let dy = 0; dy < 128; dy += 8) g.fillRect(dx, dy, 2, 2);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4; return tex;
 }
 
 function netTexture() {
@@ -161,7 +171,7 @@ export function buildStadium(scene) {
     panel.position.set(x, 34.5, z); panel.lookAt(0, 0, 0); scene.add(panel);
     const glow = new THREE.PointLight(0xeaf6ff, 900, 260, 1.8); glow.position.set(x, 33, z); scene.add(glow);
     const beam = new THREE.Mesh(new THREE.ConeGeometry(16, 46, 20, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.05, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+      new THREE.MeshBasicMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.032, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
     beam.position.set(x * 0.72, 16, z * 0.72); beam.rotation.z = x > 0 ? 0.42 : -0.42; beam.rotation.x = z > 0 ? -0.42 : 0.42;
     scene.add(beam);
   }
@@ -173,10 +183,12 @@ export function buildStadium(scene) {
     ['LANES WIN GAMES', '#241a04', '#ffd166'], ['CUP NIGHT LIVE', '#1c1033', '#d9c8ff'],
   ];
   const boardGeo = new THREE.BoxGeometry(13.5, 1.05, 0.25);
+  const boardTextures = [];
   let bi = 0;
   const addBoard = (x, z, ry) => {
     const [text, bg, fg] = boards[bi++ % boards.length];
-    const mesh = new THREE.Mesh(boardGeo, new THREE.MeshBasicMaterial({ map: boardTexture(text, bg, fg) }));
+    const tex = boardTexture(text, bg, fg); boardTextures.push(tex);
+    const mesh = new THREE.Mesh(boardGeo, new THREE.MeshBasicMaterial({ map: tex }));
     mesh.position.set(x, 0.55, z); mesh.rotation.y = ry; scene.add(mesh);
   };
   for (let i = 0; i < 8; i++) { addBoard(-49 + i * 14, -37.5, 0); addBoard(-49 + i * 14, 37.5, Math.PI); }
@@ -195,8 +207,25 @@ export function buildStadium(scene) {
     flag.position.set(x + 0.28, 1.42, z); scene.add(flag);
   }
 
+  // Dense crowd texture on the stand faces so the bowl reads packed behind the animated points.
+  const crowdTexC = document.createElement('canvas'); crowdTexC.width = 1024; crowdTexC.height = 256;
+  const cg = crowdTexC.getContext('2d');
+  cg.fillStyle = '#101c2c'; cg.fillRect(0, 0, 1024, 256);
+  const cPalette = ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#f8f9fa', '#ff8fa3', '#90e0a8', '#f4a261', '#12c9b8', '#ff6a4d', '#c98a5e', '#f2c79b'];
+  let cs = 246813579; const crand = () => { cs = (cs * 1103515245 + 12345) % 2147483648; return cs / 2147483648; };
+  for (let row = 0; row < 16; row++) for (let i = 0; i < 220; i++) {
+    cg.fillStyle = cPalette[Math.floor(crand() * cPalette.length)];
+    cg.fillRect(i * 4.7 + crand() * 2, row * 16 + crand() * 3, 3.4, 5);
+    cg.fillStyle = '#e8c39a'; cg.fillRect(i * 4.7 + crand() * 2, row * 16 - 3 + crand() * 2, 2.6, 2.6);
+  }
+  const crowdTex = new THREE.CanvasTexture(crowdTexC); crowdTex.colorSpace = THREE.SRGBColorSpace;
+  const crowdMat = new THREE.MeshBasicMaterial({ map: crowdTex });
+  const face = (w, h, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), crowdMat); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); };
+  face(176, 11, 0, 6.5, -58.8, 0); face(176, 11, 0, 6.5, 58.8, Math.PI);
+  face(100, 11, -76.8, 6.5, 0, Math.PI / 2); face(100, 11, 76.8, 6.5, 0, -Math.PI / 2);
+
   const crowd = buildCrowd(); scene.add(crowd);
-  return { crowd, goalL, goalR, keyLight: key };
+  return { crowd, goalL, goalR, keyLight: key, boardTextures };
 }
 
 // The crowd surges: a travelling jump wave whose height follows crowdEnergy.

@@ -14,7 +14,7 @@ export function place(state, id, fx, fy, facing = 0, stamina = 88) {
 export function stageShot(state, kind) {
   resetKickoff(state, 'LAN');
   state.formation = '4-3-3'; state.weather = 'rain'; state.setPiece = null;
-  const refSpot = pitchPoint(0.59, 0.58);
+  const refSpot = pitchPoint(0.47, 0.70);
   state.referee = { x: refSpot.x, y: refSpot.y, vx: 0, vy: 0 };
   state.score = { LAN: 2, PRE: 1 }; state.elapsed = MATCH_SECONDS * (67.4 / 90); state.half = 2;
   state.stats = {
