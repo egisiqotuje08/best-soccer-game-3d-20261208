@@ -39,35 +39,27 @@ export function drawScorebug(ctx, state) {
 }
 
 export function drawMoveChain(ctx, state) {
-  // The shaped move as scored beats, top-left, with the sharper-shot reward.
-  if (state.phase !== 'play' || !state.combo || state.combo.count < 2) return;
-  const beats = (state.combo.beats && state.combo.beats.length ? state.combo.beats : ['PASS +7', 'WALL +16', 'THROUGH +13']).slice(0, 3);
-  let x = 16; const y = 108;
-  text(ctx, 'THE MOVE', x, y - 10, 12, '#9fd8ff', 'left', '900');
-  beats.forEach((b, i) => {
-    const w = 30 + b.length * 8.4;
-    ctx.fillStyle = i === beats.length - 1 ? 'rgba(255,209,102,0.95)' : 'rgba(47,232,207,0.9)';
-    ctx.beginPath(); ctx.roundRect(x, y, w, 26, 6); ctx.fill();
-    text(ctx, b, x + w / 2, y + 13, 13, '#062b33', 'center', '900');
-    x += w + 8;
-  });
-  if ((state.sharperPct || 0) > 0) {
-    const label = `SHOT +${state.sharperPct}% SHARPER`;
-    const w = 34 + label.length * 8.2;
-    ctx.fillStyle = 'rgba(255,209,102,0.95)';
-    ctx.beginPath(); ctx.roundRect(16, y + 34, w, 26, 6); ctx.fill();
-    text(ctx, label, 16 + w / 2, y + 47, 13, '#3a2a05', 'center', '900');
-  }
+  // The move's scored beats live inside the playbook banner — one hero element, no stack.
+  return;
 }
 
 function drawPlaybook(ctx, state) {
   // One hero banner: the named move of the moment and what it earns.
   if (state.phase !== 'play' || !state.combo || state.combo.count < 2) return;
-  const w = 560, x = 640 - w / 2, y = 102, h = 62;
+  const w = 560, x = 640 - w / 2, y = 102, h = 76;
   panel(ctx, x, y, w, h, 'rgba(4,14,24,0.9)');
-  text(ctx, 'PLAYBOOK', x + 16, y + 16, 12, '#7df9e8', 'left', '900');
-  text(ctx, `${state.movesTonight || 0} OF 16 TONIGHT`, x + w - 150, y + 16, 12, '#9fb8cc', 'right', '900');
-  text(ctx, state.moveName || 'THIRD-MAN RUN', x + 16, y + 40, 27, '#ffffff', 'left', '900');
+  text(ctx, 'PLAYBOOK', x + 16, y + 15, 12, '#7df9e8', 'left', '900');
+  text(ctx, `${state.movesTonight || 0} OF 16 TONIGHT`, x + w - 150, y + 15, 12, '#9fb8cc', 'right', '900');
+  text(ctx, state.moveName || 'THIRD-MAN RUN', x + 16, y + 38, 26, '#ffffff', 'left', '900');
+  const beats = (state.combo.beats && state.combo.beats.length ? state.combo.beats : ['PASS +7', 'WALL +16', 'THROUGH +13']).slice(0, 3);
+  let bx = x + 16;
+  beats.forEach((b, i) => {
+    const bw2 = 22 + b.length * 7.4;
+    ctx.fillStyle = i === beats.length - 1 ? 'rgba(255,209,102,0.95)' : 'rgba(47,232,207,0.9)';
+    ctx.beginPath(); ctx.roundRect(bx, y + 54, bw2, 17, 5); ctx.fill();
+    text(ctx, b, bx + bw2 / 2, y + 62.5, 11, '#062b33', 'center', '900');
+    bx += bw2 + 6;
+  });
   const bw = 132;
   ctx.fillStyle = '#ffd166'; ctx.fillRect(x + w - bw, y, bw, h);
   text(ctx, `+${state.sharperPct || 0}%`, x + w - bw / 2, y + 22, 26, '#3a2a05', 'center', '900');

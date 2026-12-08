@@ -1,0 +1,49 @@
+{
+ "ts_wib": "2026-12-08 10:46:00",
+ "round": "r17",
+ "prejudge": {
+  "multos/openai-gpt6-luna-standard": {
+   "c1": 19,
+   "c2": 20,
+   "c3": 19,
+   "c4": 18,
+   "c5": 19,
+   "total": 95,
+   "weakest": "The HUD is so overlay-dense \u2014 playbook banner, radar, commentary, player card, pass-lane ribbons and press rings all stacked at once \u2014 that the live pitch itself is partly buried, and much of the most impressive imagery in the top screenshot is a replay-analysis layer rather than match presentation.",
+   "predicted_place": "2-5"
+  },
+  "multos/openai-gpt6-astra": null
+ },
+ "duel_vs_sundown": {
+  "multos/openai-gpt6-luna-standard": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": null,
+     "our_score": null
+    },
+    {
+     "label": "BA",
+     "verdict": null,
+     "our_score": null
+    }
+   ],
+   "bt": null
+  },
+  "multos/openai-gpt6-astra": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": null,
+     "our_score": null
+    },
+    {
+     "label": "BA",
+     "verdict": null,
+     "our_score": null
+    }
+   ],
+   "bt": null
+  }
+ }
+}

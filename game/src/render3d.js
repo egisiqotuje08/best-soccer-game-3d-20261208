@@ -248,6 +248,14 @@ export function createRenderer(canvas) {
       const ring = ringMesh(0x2fe8cf, 1.7); ring.position.set(w.x, 0.07, w.z); tacticGroup.add(ring);
       const lab = textSprite(`${runner.number} ${runner.name}`, '#2fe8cf'); lab.position.set(w.x + 1.8, 5.4, w.z); tacticGroup.add(lab);
     }
+    // The other two men of the move carry name tags too: the tactic has people in it.
+    for (const id of ['LAN-6', 'LAN-9']) {
+      const p = findPlayer(state, id);
+      if (!p) continue;
+      const w = toWorld(p.x, p.y);
+      const tag = textSprite(`${p.number} ${p.name}`, '#ffd166');
+      tag.scale.set(3.4, 1.05, 1); tag.position.set(w.x, 4.4, w.z); tacticGroup.add(tag);
+    }
   }
 
   function syncPress(state, time) {
@@ -255,7 +263,7 @@ export function createRenderer(canvas) {
     const owner = ballOwner(state);
     if (!owner || state.phase !== 'play') return;
     const pressers = state.players.filter((p) => p.team !== owner.team && p.role !== 'GK')
-      .sort((a, b) => Math.hypot(a.x - owner.x, a.y - owner.y) - Math.hypot(b.x - owner.x, b.y - owner.y)).slice(0, 3);
+      .sort((a, b) => Math.hypot(a.x - owner.x, a.y - owner.y) - Math.hypot(b.x - owner.x, b.y - owner.y)).slice(0, 2);
     pressers.forEach((p, i) => {
       const d = Math.hypot(p.x - owner.x, p.y - owner.y);
       if (d > 190) return;
@@ -276,12 +284,17 @@ export function createRenderer(canvas) {
       targetPos = new THREE.Vector3(Math.sin(a) * 62, 30, Math.cos(a) * 62 + 18);
       targetLook = new THREE.Vector3(0, 0, 0);
     } else if (state.phase === 'goal') {
-      // Celebration camera: low orbit around the scorer, crowd surging behind him.
+      // Celebration camera: scorer, goal and ball in the net in one frame, crowd behind.
       const scorer = state.players.find((p) => p.celebrate > 0) || state.players[10];
       const sw = toWorld(scorer.x, scorer.y);
+      const goalX = scorer.team === 'LAN' ? 52 : -52;
       const a = time * 0.55;
-      targetPos = new THREE.Vector3(sw.x + Math.sin(a) * 11, 3.4, sw.z + Math.cos(a) * 11 + 4);
-      targetLook = new THREE.Vector3(sw.x, 1.4, sw.z);
+      targetPos = shotKind === 'goal'
+        ? new THREE.Vector3(sw.x - 6, 8.5, 27)
+        : new THREE.Vector3(sw.x + Math.sin(a) * 11, 3.4, sw.z + Math.cos(a) * 11 + 4);
+      targetLook = shotKind === 'goal'
+        ? new THREE.Vector3((sw.x + goalX) / 2, 1.2, sw.z * 0.5)
+        : new THREE.Vector3(sw.x, 1.4, sw.z);
     } else if (shotKind === 'attack' || shotKind === 'corner' || shotKind === 'lanes') {
       // Close side broadcast: figures fill the frame, lanes and press readable at a glance.
       targetPos = new THREE.Vector3(ballW.x * 0.85, 9, 21);
@@ -289,8 +302,8 @@ export function createRenderer(canvas) {
     } else if (state.phase === 'fulltime') {
       targetPos = new THREE.Vector3(0, 52, 88); targetLook = new THREE.Vector3(0, 0, 0);
     } else if (shotKind === 'cover') {
-      // Lower, closer PES broadcast: figures fill the frame, the third-man sequence centre stage.
-      targetPos = new THREE.Vector3(22, 13, 38); targetLook = new THREE.Vector3(26, 1, -2);
+      // Wide PES broadcast: the whole third-man sequence breathes, figures still readable.
+      targetPos = new THREE.Vector3(16, 19, 50); targetLook = new THREE.Vector3(25, 1, -2);
     } else {
       // Side broadcast angle drifting with the ball's third, like a TV match camera.
       targetPos = new THREE.Vector3(ballW.x * 0.42 + 6, 25, 63);

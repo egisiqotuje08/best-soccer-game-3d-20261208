@@ -131,6 +131,9 @@ export function stageShot(state, kind) {
     const scorer = awardGoal(state, 'LAN');
     state.phaseTimer = 999;
     striker.celebrate = 999;
+    state.banner = { text: 'GOAL!', sub: '9 VARGA · Laneward FC 3 - 1 Pressford United', timer: 999 };
+    const keeper = place(state, 'PRE-1', 0.955, 0.40, Math.PI, 92);
+    keeper.dive = true; keeper.facing = Math.PI + 0.9;
     state.headline = null; // the GOAL banner carries the moment; a second headline only duplicates it
     if (state.netRipple) state.netRipple.t = 0.5; // hold the ripple at its crest
     state.stats.LAN.xg = 2.55; state.stats.LAN.shots = 10;

@@ -14,8 +14,11 @@ function pitchTexture() {
   const c = document.createElement('canvas'); c.width = 2100; c.height = 1360;
   const g = c.getContext('2d');
   const W = c.width, H = c.height, m = 20; // px per metre
-  // Mow bands running across the width, alternating greens under the floodlights.
-  for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#1d7a3a' : '#238a42'; g.fillRect((W / 14) * i, 0, W / 14 + 1, H); }
+  // Checker-mown bands: vertical and horizontal cuts alternate under the floodlights.
+  for (let i = 0; i < 14; i++) for (let j = 0; j < 8; j++) {
+    g.fillStyle = (i + j) % 2 ? '#1a7034' : '#279a47';
+    g.fillRect((W / 14) * i, (H / 8) * j, W / 14 + 1, H / 8 + 1);
+  }
   // Worn patches in the centre and boxes.
   g.fillStyle = 'rgba(190,170,90,0.10)';
   for (const [x, y, r] of [[1050, 680, 190], [330, 680, 150], [1770, 680, 150], [1050, 300, 110], [1050, 1060, 110]]) {
