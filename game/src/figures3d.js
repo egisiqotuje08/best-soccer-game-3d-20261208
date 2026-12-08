@@ -17,7 +17,8 @@ function kitTexture(team, number, isGk, front = false) {
   grad.addColorStop(0, 'rgba(0,0,0,0.20)'); grad.addColorStop(0.5, 'rgba(255,255,255,0.10)'); grad.addColorStop(1, 'rgba(0,0,0,0.20)');
   g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
   g.fillStyle = dark; g.fillRect(0, 0, 56, 512); g.fillRect(456, 0, 56, 512);
-  g.fillStyle = team.key === 'LAN' ? '#ffd166' : '#ffffff'; g.fillRect(0, 330, 512, 26); // sash band
+  g.fillStyle = team.key === 'LAN' ? '#ffd166' : '#ffffff';
+  g.beginPath(); g.moveTo(0, 300); g.lineTo(512, 180); g.lineTo(512, 232); g.lineTo(0, 352); g.closePath(); g.fill(); // diagonal sash
   g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(196, 18, 120, 30); // collar
   if (front) {
     // Chest: small number + club wordmark, like a real shirt front.

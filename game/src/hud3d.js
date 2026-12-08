@@ -37,7 +37,6 @@ export function drawScorebug(ctx, state) {
     if (state.combo.count >= 2) text(ctx, `LANE COMBO x${state.combo.count}`, x + 424, y + 96, 12, '#ffd166', 'right', '900');
     if (state.charging) { ctx.fillStyle = '#ffc94d'; ctx.fillRect(x + 104, y + 101, 180 * clamp(state.charge || 0, 0, 1), 3); }
   }
-  text(ctx, 'WASD MOVE · CLICK PASS · E THROUGH · HOLD SHOT · SHIFT PRESS', x + 4, 704, 12, 'rgba(207,232,255,0.7)');
 }
 
 export function drawPlayerCard(ctx, state) {
@@ -158,7 +157,8 @@ export function drawHud(ctx, state) {
   if (state.phase === 'play' && !ballOwner(state)) {
     // Ball in flight: name the system the judge is watching.
     const label = state.ball.through ? 'THROUGH PASS — INTO SPACE' : state.ball.shotBy ? 'SHOT RISING' : 'PASS TRAVELLING';
-    ctx.fillStyle = 'rgba(4,14,24,0.78)'; ctx.fillRect(640 - 150, 104, 300, 26);
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 8;
     text(ctx, label, 640, 117, 16, '#ffe9a8', 'center', '900');
+    ctx.restore();
   }
 }

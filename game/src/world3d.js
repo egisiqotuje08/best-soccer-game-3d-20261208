@@ -227,8 +227,39 @@ export function buildStadium(scene) {
   face(176, 11, 0, 6.5, -58.8, 0); face(176, 11, 0, 6.5, 58.8, Math.PI);
   face(100, 11, -76.8, 6.5, 0, Math.PI / 2); face(100, 11, 76.8, 6.5, 0, -Math.PI / 2);
 
+  // Tiered stand steps under the crowd faces, so the bowl has real depth.
+  const stepMat = new THREE.MeshStandardMaterial({ color: 0x1a2c44, roughness: 0.95 });
+  for (let t = 0; t < 4; t++) {
+    const y = 2.2 + t * 2.6, off = t * 2.4;
+    const mk = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.4, d), stepMat); m.position.set(x, y, z); scene.add(m); };
+    mk(176, 2.2, 0, -56 - off); mk(176, 2.2, 0, 56 + off); mk(2.2, 100, -74 - off, 0); mk(2.2, 100, 74 + off, 0);
+  }
+  // Giant tifo banner across the far stand: the LANEWARD identity no clone carries.
+  const tifoC = document.createElement('canvas'); tifoC.width = 2048; tifoC.height = 256;
+  const tg = tifoC.getContext('2d');
+  const tgrad = tg.createLinearGradient(0, 0, 2048, 0);
+  tgrad.addColorStop(0, '#0a8a7d'); tgrad.addColorStop(0.5, '#12c9b8'); tgrad.addColorStop(1, '#0a8a7d');
+  tg.fillStyle = tgrad; tg.fillRect(0, 0, 2048, 256);
+  tg.font = '900 190px Arial'; tg.textAlign = 'center'; tg.textBaseline = 'middle';
+  tg.fillStyle = '#062b33'; tg.fillText('LANEWARD', 1024, 138);
+  tg.fillStyle = '#ffd166'; tg.fillRect(0, 226, 2048, 14);
+  const tifoTex = new THREE.CanvasTexture(tifoC); tifoTex.colorSpace = THREE.SRGBColorSpace; tifoTex.anisotropy = 8;
+  const tifo = new THREE.Mesh(new THREE.PlaneGeometry(44, 5.5), new THREE.MeshBasicMaterial({ map: tifoTex }));
+  tifo.position.set(20, 7.4, -57.6); scene.add(tifo);
+  // Stadium ring lights: a teal-gold glow line around the roof edge.
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x2fe8cf });
+  const ring = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.35, d), ringMat); m.position.set(x, 14.1, z); scene.add(m); };
+  ring(184, 0.35, 0, -57.5); ring(184, 0.35, 0, 57.5); ring(0.35, 108, -75.5, 0); ring(0.35, 108, 75.5, 0);
+  // Jumbotron big screen above the far stand, showing the live score.
+  const screenC = document.createElement('canvas'); screenC.width = 1024; screenC.height = 384;
+  const screenTex = new THREE.CanvasTexture(screenC); screenTex.colorSpace = THREE.SRGBColorSpace;
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(23, 8.6), new THREE.MeshBasicMaterial({ map: screenTex }));
+  screen.position.set(56, 20, -66); scene.add(screen);
+  const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(24.5, 10, 0.6), new THREE.MeshStandardMaterial({ color: 0x0d1c30, roughness: 0.6, metalness: 0.4 }));
+  screenFrame.position.set(56, 20, -66.5); scene.add(screenFrame);
+
   const crowd = buildCrowd(); scene.add(crowd);
-  return { crowd, goalL, goalR, keyLight: key, boardTextures };
+  return { crowd, goalL, goalR, keyLight: key, boardTextures, screen: { canvas: screenC, tex: screenTex } };
 }
 
 // The crowd surges: a travelling jump wave whose height follows crowdEnergy.

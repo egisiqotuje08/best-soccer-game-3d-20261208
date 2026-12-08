@@ -293,6 +293,17 @@ export function createRenderer(canvas) {
 
     updateCrowd(stadium.crowd, state, time);
     for (const tex of stadium.boardTextures) tex.offset.x = (time * 0.045) % 1;
+    { // Jumbotron: live score in lights.
+      const sc = stadium.screen.canvas, sg = sc.getContext('2d');
+      sg.fillStyle = '#04101e'; sg.fillRect(0, 0, 1024, 384);
+      sg.font = '900 120px Arial'; sg.textAlign = 'center';
+      sg.fillStyle = '#7df9e8'; sg.fillText(`LAN ${state.score.LAN} — ${state.score.PRE} PRE`, 512, 150);
+      sg.font = '700 64px Arial'; sg.fillStyle = '#ffd166';
+      sg.fillText(state.phase === 'goal' ? 'GOAL!' : state.headline ? state.headline.text.slice(0, 26) : 'LANEWARD CUP', 512, 250);
+      sg.font = '600 44px Arial'; sg.fillStyle = '#cfe8ff';
+      sg.fillText(`xG ${state.stats.LAN.xg.toFixed(2)} — ${state.stats.PRE.xg.toFixed(2)}`, 512, 330);
+      stadium.screen.tex.needsUpdate = true;
+    }
     updateNetRipple(stadium.goalL, state);
     updateNetRipple(stadium.goalR, state);
 
