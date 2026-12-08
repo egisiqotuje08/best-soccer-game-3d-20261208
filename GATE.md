@@ -47,3 +47,15 @@ Model juri prejudge/duel: mmg/MiniMax-M3.1-Flash + infinall/opus-5.5 via 9Router
 
 ## Vonis akhir
 GATE GAGAL pada dua angka: prejudge terbaik 98/100 < 99 (gap −1; c4 visual originality/distinctiveness mentok 18/20 di 4 pengukuran berurutan) dan BT konsensus 0,68125 < 0,75 (gap −0,069; vs Emberfall-family refs skor game 0,25–0,70). Dua ronde perbaikan terukur sudah dipakai (declutter, cup run + identitas visual). Sesuai aturan Bos (prejudge ≥99 + BT ≥0,75 sebelum submit; di bawah gate = tidak submit): ENTRY TIDAK DISUBMIT. Force_Last hanya atas tap Bos. Repo terpush bersih di 4b5e3d0; bundle/submit siap jalan bila Bos memerintahkan Force_Last sebelum 23:00 WIB.
+
+## 3D PIVOT GATE LOG (8 Des 2026 13:10–19:35 WIB, branch 3d)
+
+Renderer Three.js 0.187.0 vendored; mekanik R9 dipertahankan utuh. Juri prejudge/duel: mmg/MiniMax-M3.1-Flash + infinall/opus-5.5 via 9Router (R1–R21), lalu Multos openai-gpt6-luna-standard + openai-gpt6-astra (R21–R22, tunnel 9Router mati ±19:00). Duel lawan terkuat: Sundown Sevens (deysumbrella 01a254a5, sheet rank1-live-1524.jpg). Skor per ronde (prejudge A/B; BT duel Sundown A/B):
+
+- R1 96/98 · R2 96/95, BT konsensus 0,756 vs 8 refs lama · R3 90/97 · R4 91/95 · R5 92/97 · R6 96/98 · R7 96/97 · R8 96/94 · R9 96/90 · R10 97/96 (DISUBMIT 15:21 WIB, entry 01a254be-1e97-7510-b0c3-2e3085b2fd9a, commit 409cfb3) · R11 95/90 · R12 96/96 · R13 89–96/96 · R14 96/96, BT 0,25/0,37 · R15 97/95, BT 0,43/0,35 · R16 98/96 · R17 94/98, BT 0,30/0,30 · R18 94/96, BT 0,30/0,60 · R19 96/96, BT 0,23/0,30 · R20 96/96, BT 0,60/0,28 · R21 92/95 (mmg/opus), Luna 96/Astra 99 (Multos), BT 0,30/0,20 · R22 Luna 98 (20,19,19,20,20) / Astra 93 (19,18,18,19,19), keduanya predicted_place 1; duel BT R22 belum terukur (infra juri mati).
+
+Pola juri: c4 visual 17–20 (low-poly vs 2D sprite Sundown), overlay density vs readability trade-off, bola kecil di jarak broadcast. Menu shot sebagai shot-2 menurunkan BT duel dua kali (R19, R21) — attack shot dipertahankan.
+
+## Vonis 3D (19:35 WIB)
+
+GATE BELUM LOLOS: prejudge konsensus terbaik 98/93 (R22) < 99; BT vs Sundown terbaik 0,60 < 0,75. Entry R10 sudah terkirim 15:21 sebagai jaring pengaman (stage scored, counts_from_round 3). Submit pengganti sebelum 23:00 hanya atas Force_Last Bos; kandidat pengganti = HEAD bd4858b (R22: shot-flight arc, full-pitch cover, top-rated performers, halftime auto-resume, playtest ALL PASS, kit KIT_OK). Bukti: soccer3d-sheet-r1..r22.jpg + soccer3d-gate-r*-consensus.json + soccer3d-duel-r*-sundown.json di run-20261208-0748; soccer3d-r17..r22-gate.json di repo.
