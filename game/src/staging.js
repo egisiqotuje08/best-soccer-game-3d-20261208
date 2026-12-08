@@ -55,7 +55,7 @@ export function stageShot(state, kind) {
     for (const p of state.players) p.hasBall = false;
     const bx = pitchPoint(0.805, 0.30);
     state.ball = { x: bx.x, y: bx.y, vx: 480, vy: -210, z: 6, vz: 40, ownerId: null, shotBy: null, passFromId: 'LAN-9', passTargetId: 'LAN-7', through: true, trail: [], spin: 6, spinPhase: 1.4 };
-    for (let i = 0; i < 12; i++) state.ball.trail.push({ x: wall.x + 10 + i * 6.2, y: wall.y - i * 2.6, z: i * 0.5 });
+    for (let i = 0; i < 20; i++) state.ball.trail.push({ x: wall.x + 8 + i * 4.1, y: wall.y - i * 1.7, z: Math.sin(i / 19 * Math.PI) * 14 });
     state.tactic = {
       title: 'THIRD-MAN RUN',
       steps: [
@@ -140,6 +140,12 @@ export function stageShot(state, kind) {
     // Stage from 2-1 and let awardGoal itself move the score, banner and scorers.
     const net = pitchPoint(1.0, 0.42);
     state.ball = { x: net.x + 10, y: net.y, vx: 0, vy: 0, z: 16, vz: 0, ownerId: null, shotBy: 'LAN-9', trail: [], spin: 4, spinPhase: 1.2 };
+    // The shot's flight frozen in the still: rising arc ghosts from boot to net.
+    const shotFrom = pitchPoint(0.795, 0.475);
+    for (let i = 0; i < 22; i++) {
+      const t = i / 21;
+      state.ball.trail.push({ x: shotFrom.x + (net.x - shotFrom.x) * t, y: shotFrom.y + (net.y - shotFrom.y) * t, z: Math.sin(t * Math.PI * 0.72) * 96 });
+    }
     const scorer = awardGoal(state, 'LAN');
     state.phaseTimer = 999;
     striker.celebrate = 999;
