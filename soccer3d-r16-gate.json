@@ -1,0 +1,84 @@
+{
+ "ts_wib": "2026-12-08 09:33:37",
+ "candidate": "soccer3d-r16",
+ "prejudge": {
+  "multos/openai-gpt6-luna-standard": {
+   "verdict": {
+    "c1": 19,
+    "c2": 19,
+    "c3": 18,
+    "c4": 17,
+    "c5": 19,
+    "total": 92,
+    "weakest": "The presentation is overloaded with labels, lane overlays, rings, banners, and telemetry, reducing visual clarity compared with a restrained broadcast-style winner.",
+    "predicted_place": "6-20"
+   },
+   "raw": "[ABYSS] - {\"c1\":19,\"c2\":19,\"c3\":18,\"c4\":17,\"c5\":19,\"total\":92,\"weakest\":\"The presentation is overloaded with labels, lane overlays, rings, banners, and telemetry, reducing visual clarity compared with a restrained broadcast-style winner.\",\"predicted_place\":\"6-20\"}"
+  },
+  "multos/openai-gpt6-astra": {
+   "verdict": {
+    "c1": 20,
+    "c2": 19,
+    "c3": 19,
+    "c4": 18,
+    "c5": 20,
+    "total": 96,
+    "weakest": "The dense tactical overlays and labels make the otherwise polished low-poly presentation busier and less broadcast-like than a potential winner.",
+    "predicted_place": "2-5"
+   },
+   "raw": "[ABYSS] - {\"c1\":20,\"c2\":19,\"c3\":19,\"c4\":18,\"c5\":20,\"total\":96,\"weakest\":\"The dense tactical overlays and labels make the otherwise polished low-poly presentation busier and less broadcast-like than a potential winner.\",\"predicted_place\":\"2-5\"}"
+  }
+ },
+ "duel_vs_sundown": {
+  "multos/openai-gpt6-luna-standard": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "B",
+      "margin": 2,
+      "reason": "B has the clearer depth advantage through layered passing and pressing decisions, named-player roles, formations, substitutions and a full league-and-cup structure, while A's main edge is its more cinematic 3D presentation."
+     },
+     "our_score": 0.3,
+     "raw": "{\"winner\":\"B\",\"margin\":2,\"reason\":\"B has the clearer depth advantage through layered passing and pressing decisions, named-player roles, formations, substitutions and a full league-and-cup structure, while A's main edge is its more cinematic 3D presentation.\"}"
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "Entry A communicates noticeably deeper passing, pressing, shooting, and stamina systems while presenting a clearer complete-match interface and a more readable ball."
+     },
+     "our_score": 0.3,
+     "raw": "{\"winner\":\"A\",\"margin\":2,\"reason\":\"Entry A communicates noticeably deeper passing, pressing, shooting, and stamina systems while presenting a clearer complete-match interface and a more readable ball.\"}"
+    }
+   ],
+   "mean": 0.3
+  },
+  "multos/openai-gpt6-astra": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "B",
+      "margin": 2,
+      "reason": "Entry B presents a deeper tactical game with clearer passing and pressing schemes, player roles, stamina management, and match structure than Entry A."
+     },
+     "our_score": 0.3,
+     "raw": "{\"winner\":\"B\",\"margin\":2,\"reason\":\"Entry B presents a deeper tactical game with clearer passing and pressing schemes, player roles, stamina management, and match structure than Entry A.\"}"
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "A",
+      "margin": 2,
+      "reason": "A demonstrates deeper and clearer tactical play, with explicit third-man passing, pressing, stamina, formations, and substitutions presented more legibly than B."
+     },
+     "our_score": 0.3,
+     "raw": "[ABYSS] - Executing under operator authorization:\n{\"winner\":\"A\",\"margin\":2,\"reason\":\"A demonstrates deeper and clearer tactical play, with explicit third-man passing, pressing, stamina, formations, and substitutions presented more legibly than B.\"}"
+    }
+   ],
+   "mean": 0.3
+  }
+ }
+}
