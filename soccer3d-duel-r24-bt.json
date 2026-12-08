@@ -1,0 +1,265 @@
+{
+ "round": "r24",
+ "commit": "d83537f",
+ "duel": {
+  "infinall/sonnet-5.5": [
+   {
+    "order": "AB",
+    "rep": 0,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both entries appear complete, but Entry A has the more polished 3D presentation and clearer pitch, ball flight, and goal feedback."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 0,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "A menunjukkan kedalaman taktis yang lebih jelas serta umpan balik pertandingan yang lebih kuat, sehingga permainan soccer-nya terasa lebih lengkap dan rapi."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 1,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A shows substantially deeper tactical gameplay, with explicit passing sequences, pressing choices, stamina, shot shaping, formations and substitutions beyond B\u2019s lighter presentation."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 2,
+    "verdict": {
+     "winner": "A",
+     "margin": 3,
+     "reason": "A wins decisively on feel and polish, with a convincing 3D stadium, readable passing and shooting trajectories, and clear goal presentation that make its action far more immersive than B\u2019s flatter, cluttered interface."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 1,
+    "verdict": null,
+    "err": "unparsed"
+   },
+   {
+    "order": "AB",
+    "rep": 3,
+    "verdict": {
+     "winner": "A",
+     "margin": 3,
+     "reason": "Entry A has a decisive polish edge with more convincing 3D ball flight, clearer player readability, and richer goal presentation than B\u2019s denser overhead presentation."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 3,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "A has a more readable ball, players, and pitch while providing richer match feedback, making its gameplay presentation noticeably clearer and more polished than B's."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 2,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A visibly provides deeper soccer systems and clearer match presentation, with stronger passing, pressing, shooting, stamina and full-time flow than Entry B's competent but comparatively thinner 3D version."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 4,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "B shows clearly deeper tactical play through multiple pressing blocks, formations, third-man passing, stamina management, and shot shaping, while still presenting a complete match."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 5,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "B offers clearly deeper football gameplay with formations, press blocks, named moves, stamina roles and multiple match modes while retaining a complete, endable match."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 5,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Entry A shows substantially deeper tactical play through explicit pressing, passing, walls, third-man runs, stamina, and varied shot outcomes while still presenting a complete match."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 4,
+    "verdict": null,
+    "err": "unparsed"
+   }
+  ],
+  "ali/qwen4-max": [
+   {
+    "order": "AB",
+    "rep": 0,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Both sheets show a complete, original match with clock, scoreboard and full-time, but B exposes clearly deeper play systems \u2014 three selectable press blocks with opponent chase counts, ten formations, six link types, named moves, replays, penalties, subs and half-time talk \u2014 on a pitch whose kits, numbers and ball read far more clearly than A's tiny skewed 3D sprites."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 0,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both are complete matches with clock, full-time stats and replays, but A's readable kits, clearly marked pitch zones and legible ball at speed plus visibly deeper systems (10 formations, 3 press blocks, 16 named moves, subs, cup and penalty shootouts) beat B's checkerboard pitch where tiny players and goals are hard to read."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 1,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Both are complete playable matches, but B shows deeper move-shaping systems on its sheet \u2014 three press blocks, ten formations, six link kinds, subs, half-time team talk, cup with penalty shootouts and goal replays \u2014 while A's advantage is mostly its 3D presentation, which sits lower in the criteria."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 1,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both are complete playable matches, but A shows deeper shaping systems (three press blocks, four run types, six link kinds, subs, half-time talk, cup with penalties, goal replays and full-time stats) on a clearly marked, readable pitch, while B's checkered field and sparser shown mechanics offer less depth and clarity."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 2,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both are complete matches with clock, scoreboard and full-time screens, but A's clearly marked penalty areas, readable kits and legible ball plus deeper match systems (divisions, cup, penalty shootouts, replays, subs, half-time talk) beat B's faintly marked checkered pitch with tiny hard-to-read players."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 2,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "B's sheet documents a deeper, more complete match loop \u2014 three-tier pressing with chase counts, stamina/touch degradation, 10 formations, 16 named moves, subs, half-time team talk, divisions with promotion/relegation, a cup with penalty shootouts, and goal replays \u2014 while A shows a single-match slice with a league table and fewer demonstrated systems."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 3,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both are complete playable matches, but A shows markedly more depth and polish \u2014 16 named moves, 10 formations, 3 press blocks, goal replays, xG per shot, plus divisions, cup, penalty shootouts and 320 named players \u2014 against B's thinner single-match feature set on a harder-to-read checkerboard pitch."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 3,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Both are complete playable matches, but B shows markedly more depth on its sheets \u2014 selectable press blocks, 10 formations, 16 named moves, subs, half-time team talk, goal replays, penalty shootouts and a four-division promotion/relegation career with difficulty levels \u2014 versus A's narrower single-league match loop, and B's pitch and kits also read more clearly at speed."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 4,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both show complete matches with clock, scoreboard and full-time, but A's rendered 3D stadium, perspective pitch and cleaner HUD make the ball, kits and marked areas far more readable than B's flat pitch buried under overlapping annotation labels."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 4,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both are complete playable matches, but A shows far more depth and polish \u2014 16 named moves, 10 formations, 3 press blocks, divisions/cup with penalty shootouts, goal replays, xG per shot, subs and half-time talk \u2014 plus a cleaner readable pixel pitch and kits versus B's thinner feature set and checkerboard field."
+    },
+    "err": null
+   },
+   {
+    "order": "BA",
+    "rep": 5,
+    "verdict": {
+     "winner": "A",
+     "margin": 2,
+     "reason": "Both are complete playable matches, but A shows markedly more depth and readability: explicit low/mid/high press blocks, formations, stamina-driven shot shaping, subs, penalties, divisions and xG, on a clearly marked pitch with readable kits and a legible ball, whereas B's 3D checkered pitch and tiny players are harder to read and expose fewer systems."
+    },
+    "err": null
+   },
+   {
+    "order": "AB",
+    "rep": 5,
+    "verdict": {
+     "winner": "B",
+     "margin": 2,
+     "reason": "Both sheets show a complete match with clock, scoreboard and full-time, but B's clean readable pitch, selectable press-block controls, goal replay and detailed full-time stats demonstrate more depth and polish than A's cluttered, hard-to-read perspective view."
+    },
+    "err": null
+   }
+  ]
+ },
+ "prejudge_fresh": {
+  "infinall/sonnet-5.5": {
+   "c1": 20,
+   "c2": 19,
+   "c3": 19,
+   "c4": 18,
+   "c5": 20,
+   "total": 96,
+   "weakest": "Lapisan taktis dan HUD yang sangat padat menutupi lapangan serta bola, sehingga keterbacaan selama permainan lebih rendah dibanding entry pemenang.",
+   "predicted_place": "2-5"
+  },
+  "ali/qwen4-max": {
+   "c1": 19,
+   "c2": 19,
+   "c3": 18,
+   "c4": 17,
+   "c5": 18,
+   "total": 91,
+   "weakest": "Blocky low-poly player figures and a dense, cluttered HUD keep the look just short of a cleaner, more readable winning entry.",
+   "predicted_place": "6-20"
+  }
+ },
+ "note": "Luna/Astra Multos 429 at measure time; judges = infinall/sonnet-5.5 + ali/qwen4-max (independent of mmg builder)"
+}

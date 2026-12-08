@@ -54,7 +54,7 @@ export function createRenderer(canvas) {
   holoRing2.rotation.x = Math.PI / 1.8; holoRing2.position.set(0, 9, 0); scene.add(holoRing2);
 
   const figures = new Map();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.55, 22, 16),
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.95, 22, 16),
     new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.35, emissive: 0x333333 }));
   ball.castShadow = true; scene.add(ball);
   const markerC = document.createElement('canvas'); markerC.width = 128; markerC.height = 128;
@@ -386,12 +386,12 @@ export function createRenderer(canvas) {
     }
     // Ball, its rising shadow and the amber trail.
     const bw = toWorld(state.ball.x, state.ball.y, state.ball.z || 0);
-    ball.position.set(bw.x, Math.max(0.55, bw.y), bw.z);
+    ball.position.set(bw.x, Math.max(0.95, bw.y), bw.z);
     ball.rotation.z -= (state.ball.vx || 0) * dt * 0.02;
     ball.rotation.x += (state.ball.vy || 0) * dt * 0.02;
     ballHalo.position.copy(ball.position);
     ballMarker.position.copy(ball.position);
-    ballMarker.scale.setScalar(Math.max(2.6, camera.position.distanceTo(ball.position) * 0.135));
+    ballMarker.scale.setScalar(Math.max(3.4, camera.position.distanceTo(ball.position) * 0.15));
     ballRing.position.set(bw.x, 0.05, bw.z);
     ballRing.scale.setScalar(1 + Math.sin(time * 5) * 0.08);
     ballShadow.position.set(bw.x, 0.03, bw.z);

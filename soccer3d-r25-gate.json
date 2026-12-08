@@ -1,0 +1,73 @@
+{
+ "round": "r25",
+ "prejudge": {
+  "multos/openai-gpt6-luna-standard": {
+   "c1": 20,
+   "c2": 19,
+   "c3": 18,
+   "c4": 19,
+   "c5": 20,
+   "total": 96,
+   "weakest": "The static sheet demonstrates polish and mechanics more convincingly than it proves the feel of traveling passes, rising and spinning shots, and live crowd reactions.",
+   "predicted_place": "1"
+  },
+  "multos/openai-gpt6-astra": {
+   "c1": 20,
+   "c2": 20,
+   "c3": 19,
+   "c4": 18,
+   "c5": 19,
+   "total": 96,
+   "weakest": "The ball is quite small in the wide broadcast camera, so its speed and trajectory can be hard to follow.",
+   "predicted_place": "1"
+  }
+ },
+ "duel_vs_sundown": {
+  "multos/openai-gpt6-luna-standard": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "B",
+      "margin": 3,
+      "reason": "B presents the decisive advantage in tactical depth and match feedback, clearly exposing passing choices, pressing, stamina, shot trajectories, and crowd reactions despite Entry A having the more polished 3D presentation."
+     },
+     "our_score": 0.2
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 2,
+      "reason": "Entry B shows a more convincing curved ball flight and richer stadium presentation in live play while still documenting a complete match through to full time."
+     },
+     "our_score": 0.7
+    }
+   ],
+   "bt": 0.45
+  },
+  "multos/openai-gpt6-astra": {
+   "games": [
+    {
+     "label": "AB",
+     "verdict": {
+      "winner": "A",
+      "margin": 3,
+      "reason": "Entry A presents a more cohesive, immersive match with readable ball movement, goals, clock, crowd and full-time stats, while Entry B\u2019s main view is dominated by diagrammatic overlays."
+     },
+     "our_score": 0.8
+    },
+    {
+     "label": "BA",
+     "verdict": {
+      "winner": "B",
+      "margin": 2,
+      "reason": "B\u2019s 3D stadium, visible ball trajectory, and clearer sense of live match action give it a more polished, engaging feel than A\u2019s heavily overlaid top-down presentation."
+     },
+     "our_score": 0.7
+    }
+   ],
+   "bt": 0.75
+  }
+ }
+}
