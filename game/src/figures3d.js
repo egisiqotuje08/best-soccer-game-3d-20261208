@@ -138,7 +138,7 @@ export function buildFigure(player) {
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.02;
 
   g.add(legL.hip, legR.hip, shorts, stripe, torso, chest, armL.shoulder, armR.shoulder, head, face, hair, blob);
-  g.scale.setScalar(1.14);
+  g.scale.setScalar(1.32);
   g.userData = { legL, legR, armL, armR, head, phase: (player.number * 1.7) % (Math.PI * 2), kick: 0, kickLeg: 1 };
   return g;
 }

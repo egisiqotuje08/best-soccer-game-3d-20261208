@@ -86,10 +86,10 @@ export function drawTicker(ctx, state) {
 export function drawBanner(ctx, state) {
   if (state.headline && state.phase !== 'goal') {
     const w = 520, x = 640 - w / 2, y = 586;
-    panel(ctx, x, y, w, 54, 'rgba(4,14,24,0.85)');
-    ctx.fillStyle = '#ffd166'; ctx.fillRect(x, y, 6, 54);
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 10;
     text(ctx, state.headline.text, 640, y + 20, 23, '#ffffff', 'center', '900');
     text(ctx, state.headline.sub, 640, y + 41, 14.5, '#cfe8ff', 'center');
+    ctx.restore();
   }
   if (state.banner) {
     const w = 620, x = 640 - w / 2, y = 268;

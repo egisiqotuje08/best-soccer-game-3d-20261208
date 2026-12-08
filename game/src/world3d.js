@@ -124,7 +124,7 @@ function buildCrowd() {
   }
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const mat = new THREE.PointsMaterial({ size: 1.75, vertexColors: true, sizeAttenuation: true });
+  const mat = new THREE.PointsMaterial({ size: 1.25, vertexColors: true, sizeAttenuation: true });
   const points = new THREE.Points(geo, mat);
   points.userData = { base, phase, count: COUNT };
   return points;
@@ -181,6 +181,9 @@ export function buildStadium(scene) {
     ['LANEWARD CUP', '#062b33', '#7df9e8'], ['SHAPE THE MOVE', '#0b2a4a', '#ffffff'],
     ['BEAT THE PRESS', '#3a0d08', '#ffb199'], ['LANEWARD PARK', '#123524', '#c8ffd8'],
     ['LANES WIN GAMES', '#241a04', '#ffd166'], ['CUP NIGHT LIVE', '#1c1033', '#d9c8ff'],
+    ['THROUGH BALLS', '#083b4c', '#a8f0ff'], ['xG NEVER LIES', '#2b0a3a', '#e3b8ff'],
+    ['PRESS HIGH', '#3a2408', '#ffd9a8'], ['TOP CORNER', '#0d2b12', '#b8ffc8'],
+    ['STAMINA WINS', '#33100a', '#ffc4b8'], ['OFFSIDE LINE', '#0a1c33', '#b8d8ff'],
   ];
   const boardGeo = new THREE.BoxGeometry(13.5, 1.05, 0.25);
   const boardTextures = [];
@@ -213,13 +216,13 @@ export function buildStadium(scene) {
   cg.fillStyle = '#101c2c'; cg.fillRect(0, 0, 1024, 256);
   const cPalette = ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#f8f9fa', '#ff8fa3', '#90e0a8', '#f4a261', '#12c9b8', '#ff6a4d', '#c98a5e', '#f2c79b'];
   let cs = 246813579; const crand = () => { cs = (cs * 1103515245 + 12345) % 2147483648; return cs / 2147483648; };
-  for (let row = 0; row < 16; row++) for (let i = 0; i < 220; i++) {
+  for (let row = 0; row < 26; row++) for (let i = 0; i < 340; i++) {
     cg.fillStyle = cPalette[Math.floor(crand() * cPalette.length)];
-    cg.fillRect(i * 4.7 + crand() * 2, row * 16 + crand() * 3, 3.4, 5);
-    cg.fillStyle = '#e8c39a'; cg.fillRect(i * 4.7 + crand() * 2, row * 16 - 3 + crand() * 2, 2.6, 2.6);
+    cg.fillRect(i * 3.1 + crand() * 1.4, row * 10 + crand() * 2, 2.2, 3.2);
+    cg.fillStyle = '#e8c39a'; cg.fillRect(i * 3.1 + crand() * 1.4, row * 10 - 2 + crand() * 1.5, 1.7, 1.7);
   }
   const crowdTex = new THREE.CanvasTexture(crowdTexC); crowdTex.colorSpace = THREE.SRGBColorSpace;
-  const crowdMat = new THREE.MeshBasicMaterial({ map: crowdTex, color: 0x8d99a8 });
+  const crowdMat = new THREE.MeshBasicMaterial({ map: crowdTex, color: 0x6f7d8f });
   const face = (w, h, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), crowdMat); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); };
   face(176, 11, 0, 6.5, -58.8, 0); face(176, 11, 0, 6.5, 58.8, Math.PI);
   face(100, 11, -76.8, 6.5, 0, Math.PI / 2); face(100, 11, 76.8, 6.5, 0, -Math.PI / 2);

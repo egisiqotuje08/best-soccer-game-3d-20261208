@@ -47,7 +47,7 @@ export function createRenderer(canvas) {
   const stadium = buildStadium(scene);
 
   const figures = new Map();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.72, 20, 14),
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.78, 20, 14),
     new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
   ball.castShadow = true; scene.add(ball);
   const ballShadow = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20),
@@ -163,8 +163,8 @@ export function createRenderer(canvas) {
     if (!pts || pts.length < 2 || state.combo.count < 2) return;
     const world = pts.map((p) => toWorld(p.x, p.y, 14));
     const curve = new THREE.CatmullRomCurve3(world);
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.14, 6),
-      new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.95 }));
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.09, 6),
+      new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.82 }));
     ribbonGroup.add(tube);
     for (const p of world) {
       const dot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe9a8 }));
@@ -212,7 +212,7 @@ export function createRenderer(canvas) {
       targetPos = new THREE.Vector3(0, 52, 88); targetLook = new THREE.Vector3(0, 0, 0);
     } else if (shotKind === 'cover') {
       // TV wide from the touchline: both goals in frame, action third nearer the lens.
-      targetPos = new THREE.Vector3(15, 25, 68); targetLook = new THREE.Vector3(10, 0.5, 0);
+      targetPos = new THREE.Vector3(24, 20, 50); targetLook = new THREE.Vector3(27, 0.5, 0);
     } else {
       // Side broadcast angle drifting with the ball's third, like a TV match camera.
       targetPos = new THREE.Vector3(ballW.x * 0.42 + 6, 25, 63);
@@ -253,7 +253,7 @@ export function createRenderer(canvas) {
     }
     // Ball, its rising shadow and the amber trail.
     const bw = toWorld(state.ball.x, state.ball.y, state.ball.z || 0);
-    ball.position.set(bw.x, Math.max(0.72, bw.y), bw.z);
+    ball.position.set(bw.x, Math.max(0.78, bw.y), bw.z);
     ball.rotation.z -= (state.ball.vx || 0) * dt * 0.02;
     ball.rotation.x += (state.ball.vy || 0) * dt * 0.02;
     ballShadow.position.set(bw.x, 0.03, bw.z);
