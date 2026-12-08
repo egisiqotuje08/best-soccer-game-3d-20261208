@@ -24,10 +24,20 @@ export function drawScorebug(ctx, state) {
   text(ctx, CUP_ROUNDS[state.cupRound || 0].name.toUpperCase(), x + w - 12, y + 44, 13, '#9fd8ff', 'right');
   const possTotal = Math.max(1, state.stats.LAN.possession + state.stats.PRE.possession);
   const poss = Math.round((state.stats.LAN.possession / possTotal) * 100);
-  ctx.fillStyle = 'rgba(4,14,24,0.72)'; ctx.fillRect(x, y + 66, 470, 20);
-  text(ctx, `${TEAM_HOME.name} v ${state.oppName || TEAM_AWAY.name} · POSS ${poss}% · xG ${state.stats.LAN.xg.toFixed(2)}–${state.stats.PRE.xg.toFixed(2)} · CORNERS ${state.stats.LAN.corners}–${state.stats.PRE.corners}`, x + 6, y + 76, 13.5, 'rgba(207,232,255,0.95)');
-  if (state.lastXg) text(ctx, `SHOT xG ${state.lastXg.value.toFixed(2)}`, x + 4, y + 94, 14, '#ffd166', 'left', '900');
-  text(ctx, 'PASSING LANES · TEAM PRESS · RISING SHOT · STAMINA · OFFSIDE', x + 4, 704, 12.5, 'rgba(168,230,213,0.75)');
+  ctx.fillStyle = 'rgba(4,14,24,0.66)'; ctx.fillRect(x, y + 66, 430, 20);
+  text(ctx, `POSS ${poss}% · xG ${state.stats.LAN.xg.toFixed(2)}–${state.stats.PRE.xg.toFixed(2)} · CORNERS ${state.stats.LAN.corners}–${state.stats.PRE.corners}${state.lastXg ? ` · SHOT xG ${state.lastXg.value.toFixed(2)}` : ''}`, x + 8, y + 76, 13.5, 'rgba(207,232,255,0.95)');
+  // Stamina of the controlled player, integrated under the scorebug — no separate card.
+  const active = findPlayer(state, state.activeId);
+  if (active && state.phase === 'play') {
+    ctx.fillStyle = 'rgba(4,14,24,0.66)'; ctx.fillRect(x, y + 88, 430, 16);
+    text(ctx, `#${active.number} STAMINA`, x + 8, y + 96, 11.5, '#9fd8b8');
+    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x + 104, y + 92, 180, 7);
+    ctx.fillStyle = active.stamina > 45 ? '#3dff8e' : active.stamina > 22 ? '#ffd166' : '#ff5147';
+    ctx.fillRect(x + 104, y + 92, 180 * clamp(active.stamina / 100, 0, 1), 7);
+    if (state.combo.count >= 2) text(ctx, `LANE COMBO x${state.combo.count}`, x + 424, y + 96, 12, '#ffd166', 'right', '900');
+    if (state.charging) { ctx.fillStyle = '#ffc94d'; ctx.fillRect(x + 104, y + 101, 180 * clamp(state.charge || 0, 0, 1), 3); }
+  }
+  text(ctx, 'WASD MOVE · CLICK PASS · E THROUGH · HOLD SHOT · SHIFT PRESS', x + 4, 704, 12, 'rgba(207,232,255,0.7)');
 }
 
 export function drawPlayerCard(ctx, state) {
@@ -63,7 +73,7 @@ export function drawRadar(ctx, state) {
 
 export function drawTicker(ctx, state) {
   const y = 652;
-  panel(ctx, 228, y, 824, 28, 'rgba(4,14,24,0.78)');
+  ctx.fillStyle = 'rgba(4,14,24,0.55)'; ctx.fillRect(228, y, 824, 28);
   const comment = state.commentary || '';
   const clip = state.scorers.length ? 52 : 96;
   text(ctx, comment.length > clip ? `${comment.slice(0, clip)}…` : comment, 240, y + 14, 14.5, '#eaf6ff');
@@ -143,8 +153,6 @@ export function drawHud(ctx, state) {
   if (state.phase === 'menu') { drawMenu(ctx, state); return; }
   if (state.phase === 'fulltime') { drawFullTime(ctx, state); return; }
   drawScorebug(ctx, state);
-  drawPlayerCard(ctx, state);
-  drawRadar(ctx, state);
   drawTicker(ctx, state);
   drawBanner(ctx, state);
   if (state.phase === 'play' && !ballOwner(state)) {
