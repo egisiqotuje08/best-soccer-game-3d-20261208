@@ -48,6 +48,11 @@ function pitchTexture() {
     g.fillStyle = grand() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,40,0,0.07)';
     g.fillRect(grand() * W, grand() * H, 2.2, 2.2);
   }
+  // Gold cup emblem ring around the centre circle, painted into the turf.
+  g.strokeStyle = 'rgba(255,209,102,0.5)'; g.lineWidth = 10;
+  g.beginPath(); g.arc(W / 2, H / 2, 118, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = 'rgba(47,232,207,0.35)'; g.lineWidth = 5;
+  g.beginPath(); g.arc(W / 2, H / 2, 136, 0, Math.PI * 2); g.stroke();
   g.save(); g.translate(W / 2, H / 2); g.rotate(-0.06);
   g.font = '900 110px Arial'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,0.032)';
   g.fillText('LANEWARD CUP', 0, 52); g.restore();

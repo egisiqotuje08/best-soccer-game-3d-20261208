@@ -21,17 +21,16 @@ export function drawScorebug(ctx, state) {
   text(ctx, 'LIVE', x + 28, y + 20, 14, '#ffb3ab');
   text(ctx, matchClockText(state), x + w - 12, y + 20, 17, '#ffd166', 'right', '900');
   text(ctx, `${TEAM_HOME.short} ${state.score.LAN} — ${state.score.PRE} ${state.oppShort || TEAM_AWAY.short}`, x + 14, y + 44, 24, '#ffffff', 'left', '900');
-  text(ctx, CUP_ROUNDS[state.cupRound || 0].name.toUpperCase(), x + w - 12, y + 44, 13, '#9fd8ff', 'right');
+  text(ctx, CUP_ROUNDS[state.cupRound || 0].name.toUpperCase(), x + 150, y + 20, 13, '#9fd8ff');
   const possTotal = Math.max(1, state.stats.LAN.possession + state.stats.PRE.possession);
   const poss = Math.round((state.stats.LAN.possession / possTotal) * 100);
-  ctx.fillStyle = 'rgba(4,14,24,0.66)'; ctx.fillRect(x, y + 66, 430, 20);
-  text(ctx, `POSS ${poss}% · xG ${state.stats.LAN.xg.toFixed(2)}–${state.stats.PRE.xg.toFixed(2)} · CORNERS ${state.stats.LAN.corners}–${state.stats.PRE.corners}`, x + 8, y + 76, 13.5, 'rgba(207,232,255,0.95)');
+  text(ctx, `xG ${state.stats.LAN.xg.toFixed(2)}–${state.stats.PRE.xg.toFixed(2)}`, x + w - 12, y + 44, 13, '#ffd166', 'right');
   // Stamina of the controlled player as one slim bar on the scorebug's lower edge.
   const active = findPlayer(state, state.activeId);
   if (active && state.phase === 'play') {
-    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x, y + 84, w, 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x, y + 66, w, 4);
     ctx.fillStyle = active.stamina > 45 ? '#3dff8e' : active.stamina > 22 ? '#ffd166' : '#ff5147';
-    ctx.fillRect(x, y + 84, w * clamp(active.stamina / 100, 0, 1), 4);
+    ctx.fillRect(x, y + 66, w * clamp(active.stamina / 100, 0, 1), 4);
     if (state.combo.count >= 2) text(ctx, `LANE COMBO x${state.combo.count}`, x + w - 8, y + 76, 12, '#ffd166', 'right', '900');
   }
 }

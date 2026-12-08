@@ -45,6 +45,13 @@ export function createRenderer(canvas) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(44, 1280 / 720, 0.1, 600);
   const stadium = buildStadium(scene);
+  // Signature: a slowly turning gold hologram ring above the centre circle — the Laneward Cup mark.
+  const holoRing = new THREE.Mesh(new THREE.TorusGeometry(7.5, 0.16, 10, 48),
+    new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+  holoRing.rotation.x = Math.PI / 2.25; holoRing.position.set(0, 9, 0); scene.add(holoRing);
+  const holoRing2 = new THREE.Mesh(new THREE.TorusGeometry(6.2, 0.1, 10, 48),
+    new THREE.MeshBasicMaterial({ color: 0x2fe8cf, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending }));
+  holoRing2.rotation.x = Math.PI / 1.8; holoRing2.position.set(0, 9, 0); scene.add(holoRing2);
 
   const figures = new Map();
   const ball = new THREE.Mesh(new THREE.SphereGeometry(1.05, 22, 16),
@@ -210,13 +217,13 @@ export function createRenderer(canvas) {
       targetLook = new THREE.Vector3(sw.x, 1.4, sw.z);
     } else if (shotKind === 'attack' || shotKind === 'corner' || shotKind === 'lanes') {
       // Close side broadcast: figures fill the frame, lanes and press readable at a glance.
-      targetPos = new THREE.Vector3(ballW.x * 0.85, 11, 23);
+      targetPos = new THREE.Vector3(ballW.x * 0.85, 9, 21);
       targetLook = new THREE.Vector3(ballW.x, 0.6, ballW.z * 0.55);
     } else if (state.phase === 'fulltime') {
       targetPos = new THREE.Vector3(0, 52, 88); targetLook = new THREE.Vector3(0, 0, 0);
     } else if (shotKind === 'cover') {
       // TV wide from the touchline: both goals in frame, action third nearer the lens.
-      targetPos = new THREE.Vector3(24, 20, 50); targetLook = new THREE.Vector3(27, 0.5, 0);
+      targetPos = new THREE.Vector3(25, 15, 46); targetLook = new THREE.Vector3(28, 1, 0);
     } else {
       // Side broadcast angle drifting with the ball's third, like a TV match camera.
       targetPos = new THREE.Vector3(ballW.x * 0.42 + 6, 25, 63);
@@ -300,13 +307,15 @@ export function createRenderer(canvas) {
 
     updateCrowd(stadium.crowd, state, time);
     for (const tex of stadium.boardTextures) tex.offset.x = (time * 0.045) % 1;
+    holoRing.rotation.z = time * 0.25; holoRing2.rotation.z = -time * 0.35;
+    holoRing.position.y = 9 + Math.sin(time * 0.8) * 0.4; holoRing2.position.y = holoRing.position.y;
     { // Jumbotron: live score in lights.
       const sc = stadium.screen.canvas, sg = sc.getContext('2d');
       sg.fillStyle = '#04101e'; sg.fillRect(0, 0, 1024, 384);
       sg.font = '900 120px Arial'; sg.textAlign = 'center';
       sg.fillStyle = '#7df9e8'; sg.fillText(`LAN ${state.score.LAN} — ${state.score.PRE} PRE`, 512, 150);
-      sg.font = '700 64px Arial'; sg.fillStyle = '#ffd166';
-      sg.fillText(state.phase === 'goal' ? 'GOAL!' : state.headline ? state.headline.text.slice(0, 26) : 'LANEWARD CUP', 512, 250);
+      sg.font = '700 50px Arial'; sg.fillStyle = '#ffd166';
+      sg.fillText(state.phase === 'goal' ? 'GOAL!' : state.headline ? state.headline.text.slice(0, 24) : 'LANEWARD CUP', 512, 250);
       sg.font = '600 44px Arial'; sg.fillStyle = '#cfe8ff';
       sg.fillText(`xG ${state.stats.LAN.xg.toFixed(2)} — ${state.stats.PRE.xg.toFixed(2)}`, 512, 330);
       stadium.screen.tex.needsUpdate = true;
